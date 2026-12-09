@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="PerfilEnemigo" format=3]
+
+[ext_resource type="Script" path="res://scripts/combate/perfil_enemigo.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combate/ataque.gd" id="2"]
+[ext_resource type="Texture2D" path="res://resources/personajes/cargador.png" id="3"]
+
+[sub_resource type="Resource" id="ataque_0"]
+script = ExtResource("2")
+nombre = "Mordida"
+forma = 0
+aviso = 0.55
+vida = 15
+alma = 0
+sospecha = 0
+alcance = 27
+ancho = 14
+apertura = 105
+parreable = true
+exige_frente = true
+reflejo_sospecha = 0
+sonido = "descubierto"
+
+[resource]
+script = ExtResource("1")
+textura = ExtResource("3")
+id = "cargador"
+voluntad = 40
+deteccion = 58
+distancia_ataque = 22
+recuperacion = 0.65
+resistente = false
+ataques = Array[ExtResource("2")]([SubResource("ataque_0")])

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="PerfilEnemigo" format=3]
+
+[ext_resource type="Script" path="res://scripts/combate/perfil_enemigo.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combate/ataque.gd" id="2"]
+[ext_resource type="Texture2D" path="res://resources/personajes/elegante.png" id="3"]
+
+[sub_resource type="Resource" id="ataque_0"]
+script = ExtResource("2")
+nombre = "Barrido"
+forma = 3
+aviso = 0.4
+vida = 40
+alma = 0
+sospecha = 0
+alcance = 92
+ancho = 14
+apertura = 70
+parreable = false
+exige_frente = false
+reflejo_sospecha = 0
+sonido = "descubierto"
+
+[resource]
+script = ExtResource("1")
+textura = ExtResource("3")
+id = "mirada"
+voluntad = 100
+deteccion = 92
+distancia_ataque = 85
+recuperacion = 2.1
+resistente = true
+ataques = Array[ExtResource("2")]([SubResource("ataque_0")])

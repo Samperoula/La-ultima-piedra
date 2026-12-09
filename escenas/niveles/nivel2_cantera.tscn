@@ -7,10 +7,10 @@
 [ext_resource type="Script" path="res://scripts/objetos/interactuable.gd" id="5_i"]
 [ext_resource type="Script" path="res://scripts/objetos/figura.gd" id="6_f"]
 [ext_resource type="Script" path="res://scripts/objetos/puerta.gd" id="7_d"]
-[ext_resource type="Script" path="res://scripts/objetos/enemigo_mapa.gd" id="8_e"]
+[ext_resource type="PackedScene" path="res://escenas/enemigo_mapa.tscn" id="8_e"]
 [ext_resource type="Script" path="res://scripts/objetos/altar.gd" id="9_a"]
 [ext_resource type="Texture2D" path="res://resources/personajes/obrero.png" id="20_tx"]
-[ext_resource type="Texture2D" path="res://resources/personajes/capataz.png" id="21_tx"]
+[ext_resource type="Resource" path="res://resources/combate/capataz.tres" id="boss"]
 
 [sub_resource type="Gradient" id="g"]
 colors = PackedColorArray(1, 0.75, 0.4, 1, 1, 0.5, 0.2, 0)
@@ -197,17 +197,16 @@ offset_right = 2.0
 offset_bottom = -2.0
 color = Color(1, 0.6, 0.2, 1)
 
-[node name="Cargador1" type="Area2D" parent="."]
+[node name="Cargador1" parent="." instance=ExtResource("8_e")]
 position = Vector2(220, 56)
-script = ExtResource("8_e")
-id_enemigo = "cargador"
+invisible = true
 recorrido = Vector2(0, 100)
 velocidad = 35.0
+primer_aviso_lento = true
 
-[node name="Cargador2" type="Area2D" parent="."]
+[node name="Cargador2" parent="." instance=ExtResource("8_e")]
 position = Vector2(530, 158)
-script = ExtResource("8_e")
-id_enemigo = "cargador"
+invisible = true
 recorrido = Vector2(0, -110)
 velocidad = 42.0
 
@@ -215,7 +214,7 @@ velocidad = 42.0
 position = Vector2(370, 78)
 script = ExtResource("6_f")
 textura = ExtResource("20_tx")
-color_cuerpo = Color(0.55, 0.48, 0.4, 1)
+id_textura = "obrero"
 
 [node name="PiedraEncima" type="ColorRect" parent="Obrero"]
 offset_left = -9.0
@@ -244,58 +243,22 @@ requiere_flag = "piedra_marcada"
 mensaje_cerrada = "Primero necesito la piedra marcada."
 tamano = Vector2(10, 40)
 
-[node name="Capataz" type="Node2D" parent="."]
+[node name="Capataz" parent="." instance=ExtResource("8_e")]
 position = Vector2(740, 120)
-script = ExtResource("6_f")
-textura = ExtResource("21_tx")
-color_cuerpo = Color(0.5, 0.06, 0.05, 1)
-color_ojos = Color(1, 0.85, 0.1, 1)
-alto = 30.0
-ancho = 18.0
+perfil = ExtResource("boss")
+congelado = true
+velocidad = 45.0
 
 [node name="Piedras" type="Node2D" parent="."]
 
-[node name="Cuerda1" type="ColorRect" parent="Piedras"]
-offset_left = 689.0
-offset_top = 40.0
-offset_right = 690.0
-offset_bottom = 70.0
-color = Color(0.6, 0.5, 0.35, 1)
+[node name="Piedra1" type="Marker2D" parent="Piedras"]
+position = Vector2(690, 72)
 
-[node name="Piedra1" type="ColorRect" parent="Piedras"]
-offset_left = 682.0
-offset_top = 70.0
-offset_right = 697.0
-offset_bottom = 82.0
-color = Color(0.45, 0.42, 0.38, 1)
+[node name="Piedra2" type="Marker2D" parent="Piedras"]
+position = Vector2(730, 128)
 
-[node name="Cuerda2" type="ColorRect" parent="Piedras"]
-offset_left = 729.0
-offset_top = 40.0
-offset_right = 730.0
-offset_bottom = 64.0
-color = Color(0.6, 0.5, 0.35, 1)
-
-[node name="Piedra2" type="ColorRect" parent="Piedras"]
-offset_left = 722.0
-offset_top = 64.0
-offset_right = 737.0
-offset_bottom = 76.0
-color = Color(0.45, 0.42, 0.38, 1)
-
-[node name="Cuerda3" type="ColorRect" parent="Piedras"]
-offset_left = 769.0
-offset_top = 40.0
-offset_right = 770.0
-offset_bottom = 74.0
-color = Color(0.6, 0.5, 0.35, 1)
-
-[node name="Piedra3" type="ColorRect" parent="Piedras"]
-offset_left = 762.0
-offset_top = 74.0
-offset_right = 777.0
-offset_bottom = 86.0
-color = Color(0.6, 0.2, 0.15, 1)
+[node name="Piedra3" type="Marker2D" parent="Piedras"]
+position = Vector2(770, 78)
 
 [node name="Antorcha5" type="PointLight2D" parent="."]
 position = Vector2(720, 44)

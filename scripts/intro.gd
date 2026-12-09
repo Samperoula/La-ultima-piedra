@@ -1,5 +1,5 @@
 extends Control
-## Intro: lluvia, la frase de la leyenda y el título. Enter para empezar.
+## Intro: lluvia, la frase de la leyenda y el título. E para empezar.
 
 var muestra_hud := false
 
@@ -64,7 +64,7 @@ func _ready() -> void:
 	subtitulo.add_theme_color_override("font_color", Color(0.8, 0.7, 0.55))
 
 	pulsa.position.y = 270
-	pulsa.text = "Presiona ENTER para comenzar"
+	pulsa.text = "Presiona E para comenzar"
 	pulsa.add_theme_font_size_override("font_size", 12)
 	_secuencia()
 	Sonido.ambiente("intro")
@@ -75,10 +75,11 @@ func _secuencia() -> void:
 	_tween = create_tween()
 	var t := _tween
 	t.tween_property(texto, "modulate:a", 1.0, 1.2)
-	t.tween_interval(2.5)
+	t.tween_interval(17.5)
 	t.tween_property(texto, "modulate:a", 0.0, 0.8)
 	t.tween_property(titulo, "modulate:a", 1.0, 1.0)
 	t.parallel().tween_property(subtitulo, "modulate:a", 1.0, 1.5)
+	t.tween_interval(8.0)
 	t.tween_callback(func(): _listo = true)
 	t.tween_property(pulsa, "modulate:a", 1.0, 0.5)
 

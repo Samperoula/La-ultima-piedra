@@ -1,6 +1,6 @@
 extends Control
 ## Escena principal: el televisor. El juego corre dentro de la pantalla (SubViewport 640×360).
-## Al presionar INICIAR (botón o Enter) la TV se enciende y empieza la intro.
+## Al presionar INICIAR (botón o E) la TV se enciende y empieza la intro.
 
 @onready var tv: Control = $TV
 @onready var escena: Node = $Pantalla/SubViewport/Escena

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="PerfilEnemigo" format=3]
+
+[ext_resource type="Script" path="res://scripts/combate/perfil_enemigo.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combate/ataque.gd" id="2"]
+[ext_resource type="Texture2D" path="res://resources/personajes/alma.png" id="3"]
+
+[sub_resource type="Resource" id="ataque_0"]
+script = ExtResource("2")
+nombre = "Lamento"
+forma = 2
+aviso = 0.8
+vida = 25
+alma = 0
+sospecha = 0
+alcance = 40
+ancho = 14
+apertura = 100
+parreable = true
+exige_frente = false
+reflejo_sospecha = 0
+sonido = "susurro"
+
+[resource]
+script = ExtResource("1")
+textura = ExtResource("3")
+id = "alma"
+voluntad = 30
+deteccion = 56
+distancia_ataque = 30
+recuperacion = 1.0
+resistente = false
+ataques = Array[ExtResource("2")]([SubResource("ataque_0")])

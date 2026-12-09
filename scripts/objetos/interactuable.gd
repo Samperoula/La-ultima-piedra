@@ -13,6 +13,7 @@ signal interactuado(id: String)
 		queue_redraw()
 @export_multiline var lineas: PackedStringArray = []
 @export var activo := true
+@export var aviso := "Interactuar"
 
 var _jugador_cerca := false
 var _marca: Label
@@ -31,12 +32,12 @@ func _ready() -> void:
 	add_child(col)
 
 	_marca = Label.new()
-	_marca.text = "!"
+	_marca.text = aviso
 	_marca.add_theme_font_size_override("font_size", 10)
 	_marca.add_theme_color_override("font_color", Color(1, 0.85, 0.3))
 	_marca.add_theme_color_override("font_outline_color", Color.BLACK)
 	_marca.add_theme_constant_override("outline_size", 3)
-	_marca.position = Vector2(-3, -radio - 14)
+	_marca.position = Vector2(-_marca.get_minimum_size().x / 2, -radio - 14)
 	_marca.visible = false
 	add_child(_marca)
 	body_entered.connect(_al_entrar)

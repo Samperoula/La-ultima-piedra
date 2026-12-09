@@ -74,7 +74,7 @@ func _ready() -> void:
 	add_child(stats)
 
 	var p := Label.new()
-	p.text = "Presiona ENTER para volver a empezar"
+	p.text = "Presiona E para volver a empezar"
 	p.size = Vector2(640, 20)
 	p.position.y = 300
 	p.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -85,12 +85,11 @@ func _ready() -> void:
 	if datos.get("creditos", false):
 		Sonido.ambiente("amanecer")
 		Sonido.tocar("campana")
-		p.visible = false
-		_creditos(p)
 	else:
 		Sonido.ambiente("criptas")
 		Sonido.tocar("descubierto", 0.6)
-		get_tree().create_timer(1.0).timeout.connect(func(): _listo = true)
+	p.visible = false
+	_creditos(p)
 
 
 func _creditos(aviso: Label) -> void:
@@ -139,7 +138,7 @@ Yupaychani. Gracias por jugar.
 Shuk rumi illanmi: falta una piedra. Y así se quedará.
 
 
-Música y arte originales, sin derechos de terceros.
+Música original del proyecto. Arte del proyecto y del prototipo goooooo.
 
 
 PALABRAS EN KICHWA

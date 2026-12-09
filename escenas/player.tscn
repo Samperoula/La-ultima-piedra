@@ -1,103 +1,66 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1_s"]
 [ext_resource type="Shader" path="res://scripts/ui/contorno.gdshader" id="4_c"]
-[ext_resource type="Texture2D" path="res://resources/cantuna.png" id="5_c"]
+[ext_resource type="Texture2D" path="res://resources/referencia/cantuna_reposo.png" id="2_4i2cs"]
+[ext_resource type="Texture2D" path="res://resources/referencia/cantuna_correr.png" id="3_70uxf"]
 
 [sub_resource type="ShaderMaterial" id="contorno"]
 shader = ExtResource("4_c")
 
-[sub_resource type="AtlasTexture" id="c_abajo_0"]
-atlas = ExtResource("5_c")
-region = Rect2(0, 0, 16, 24)
+[sub_resource type="AtlasTexture" id="AtlasTexture_hyrs7"]
+atlas = ExtResource("2_4i2cs")
+region = Rect2(0, 0, 16, 17)
 
-[sub_resource type="AtlasTexture" id="c_abajo_1"]
-atlas = ExtResource("5_c")
-region = Rect2(16, 0, 16, 24)
+[sub_resource type="AtlasTexture" id="AtlasTexture_6rta2"]
+atlas = ExtResource("2_4i2cs")
+region = Rect2(16, 0, 16, 17)
 
-[sub_resource type="AtlasTexture" id="c_abajo_2"]
-atlas = ExtResource("5_c")
-region = Rect2(32, 0, 16, 24)
+[sub_resource type="AtlasTexture" id="AtlasTexture_sdwtq"]
+atlas = ExtResource("2_4i2cs")
+region = Rect2(32, 0, 16, 17)
 
-[sub_resource type="AtlasTexture" id="c_abajo_3"]
-atlas = ExtResource("5_c")
-region = Rect2(48, 0, 16, 24)
+[sub_resource type="AtlasTexture" id="AtlasTexture_0564v"]
+atlas = ExtResource("2_4i2cs")
+region = Rect2(48, 0, 16, 17)
 
-[sub_resource type="AtlasTexture" id="c_abajo_4"]
-atlas = ExtResource("5_c")
-region = Rect2(64, 0, 16, 24)
+[sub_resource type="AtlasTexture" id="AtlasTexture_jr855"]
+atlas = ExtResource("3_70uxf")
+region = Rect2(16, 0, 16, 17)
 
-[sub_resource type="AtlasTexture" id="c_arriba_0"]
-atlas = ExtResource("5_c")
-region = Rect2(0, 24, 16, 24)
-
-[sub_resource type="AtlasTexture" id="c_arriba_1"]
-atlas = ExtResource("5_c")
-region = Rect2(16, 24, 16, 24)
-
-[sub_resource type="AtlasTexture" id="c_arriba_2"]
-atlas = ExtResource("5_c")
-region = Rect2(32, 24, 16, 24)
-
-[sub_resource type="AtlasTexture" id="c_arriba_3"]
-atlas = ExtResource("5_c")
-region = Rect2(48, 24, 16, 24)
-
-[sub_resource type="AtlasTexture" id="c_arriba_4"]
-atlas = ExtResource("5_c")
-region = Rect2(64, 24, 16, 24)
-
-[sub_resource type="AtlasTexture" id="c_lado_0"]
-atlas = ExtResource("5_c")
-region = Rect2(0, 48, 16, 24)
-
-[sub_resource type="AtlasTexture" id="c_lado_1"]
-atlas = ExtResource("5_c")
-region = Rect2(16, 48, 16, 24)
-
-[sub_resource type="AtlasTexture" id="c_lado_2"]
-atlas = ExtResource("5_c")
-region = Rect2(32, 48, 16, 24)
-
-[sub_resource type="AtlasTexture" id="c_lado_3"]
-atlas = ExtResource("5_c")
-region = Rect2(48, 48, 16, 24)
-
-[sub_resource type="AtlasTexture" id="c_lado_4"]
-atlas = ExtResource("5_c")
-region = Rect2(64, 48, 16, 24)
+[sub_resource type="AtlasTexture" id="AtlasTexture_ltoah"]
+atlas = ExtResource("3_70uxf")
+region = Rect2(0, 0, 16, 17)
 
 [sub_resource type="SpriteFrames" id="frames"]
 animations = [{
-"frames": [{"duration": 1.0, "texture": SubResource("c_abajo_0")}],
-"loop": true,
-"name": &"quieto_abajo",
-"speed": 1.0
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hyrs7")
 }, {
-"frames": [{"duration": 1.0, "texture": SubResource("c_abajo_1")}, {"duration": 1.0, "texture": SubResource("c_abajo_2")}, {"duration": 1.0, "texture": SubResource("c_abajo_3")}, {"duration": 1.0, "texture": SubResource("c_abajo_4")}],
-"loop": true,
-"name": &"caminar_abajo",
-"speed": 8.0
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6rta2")
 }, {
-"frames": [{"duration": 1.0, "texture": SubResource("c_arriba_0")}],
-"loop": true,
-"name": &"quieto_arriba",
-"speed": 1.0
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sdwtq")
 }, {
-"frames": [{"duration": 1.0, "texture": SubResource("c_arriba_1")}, {"duration": 1.0, "texture": SubResource("c_arriba_2")}, {"duration": 1.0, "texture": SubResource("c_arriba_3")}, {"duration": 1.0, "texture": SubResource("c_arriba_4")}],
-"loop": true,
-"name": &"caminar_arriba",
-"speed": 8.0
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0564v")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 3.0
 }, {
-"frames": [{"duration": 1.0, "texture": SubResource("c_lado_0")}],
-"loop": true,
-"name": &"quieto_lado",
-"speed": 1.0
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jr855")
 }, {
-"frames": [{"duration": 1.0, "texture": SubResource("c_lado_1")}, {"duration": 1.0, "texture": SubResource("c_lado_2")}, {"duration": 1.0, "texture": SubResource("c_lado_3")}, {"duration": 1.0, "texture": SubResource("c_lado_4")}],
-"loop": true,
-"name": &"caminar_lado",
-"speed": 8.0
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ltoah")
+}],
+"loop": 1,
+"name": &"right",
+"speed": 5.0
 }]
 
 [sub_resource type="CapsuleShape2D" id="cuerpo"]
@@ -141,7 +104,7 @@ texture = SubResource("sombra_tex")
 material = SubResource("contorno")
 offset = Vector2(0, -4)
 sprite_frames = SubResource("frames")
-animation = &"quieto_abajo"
+animation = &"idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, 3)

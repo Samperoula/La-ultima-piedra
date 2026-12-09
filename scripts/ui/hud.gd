@@ -5,6 +5,7 @@ extends CanvasLayer
 var barras := {}
 var panel: PanelContainer
 var etiqueta_items := Label.new()
+var objetivo := Label.new()
 
 
 func _ready() -> void:
@@ -32,6 +33,8 @@ func _ready() -> void:
 	etiqueta_items.add_theme_font_size_override("font_size", 10)
 	etiqueta_items.add_theme_color_override("font_color", Color(0.85, 0.8, 0.7))
 	caja.add_child(etiqueta_items)
+	objetivo.add_theme_font_size_override("font_size", 10)
+	caja.add_child(objetivo)
 
 	Estado.cambio.connect(actualizar)
 	actualizar()
@@ -69,6 +72,7 @@ func _crear_barra(padre: Node, id: String, texto: String, color: Color) -> void:
 
 
 func actualizar() -> void:
+	objetivo.text = Estado.objetivo_actual()
 	for id in barras:
 		var valor: int = Estado.get(id)
 		var b: ProgressBar = barras[id].barra
@@ -103,3 +107,22 @@ func _process(_delta: float) -> void:
 		if panel.get_rect().grow(16).has_point(p):
 			objetivo = 0.25
 	panel.modulate.a = move_toward(panel.modulate.a, objetivo, 0.08)
+
+var _aviso: Label
+var _aviso_tween: Tween
+
+func avisar(mensaje: String) -> void:
+	if _aviso == null:
+		_aviso = Label.new()
+		_aviso.position = Vector2(190, 18)
+		_aviso.size.x = 260
+		_aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_aviso.add_theme_constant_override("outline_size", 5)
+		add_child(_aviso)
+	if _aviso_tween:
+		_aviso_tween.kill()
+	_aviso.text = mensaje
+	_aviso.modulate.a = 1
+	_aviso_tween = create_tween()
+	_aviso_tween.tween_interval(1.1)
+	_aviso_tween.tween_property(_aviso, "modulate:a", 0.0, 0.45)

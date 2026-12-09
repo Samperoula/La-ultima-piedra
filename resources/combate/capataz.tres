@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="PerfilEnemigo" format=3]
+
+[ext_resource type="Script" path="res://scripts/combate/perfil_enemigo.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combate/ataque.gd" id="2"]
+[ext_resource type="Texture2D" path="res://resources/personajes/capataz.png" id="3"]
+
+[sub_resource type="Resource" id="ataque_0"]
+script = ExtResource("2")
+nombre = "Latigazo"
+forma = 0
+aviso = 0.7
+vida = 20
+alma = 0
+sospecha = 0
+alcance = 52
+ancho = 14
+apertura = 125
+parreable = true
+exige_frente = true
+reflejo_sospecha = 0
+sonido = "descubierto"
+
+[sub_resource type="Resource" id="ataque_1"]
+script = ExtResource("2")
+nombre = "Embestida"
+desplaza = true
+forma = 1
+aviso = 0.9
+vida = 30
+alma = 0
+sospecha = 0
+alcance = 108
+ancho = 24
+apertura = 100
+parreable = true
+exige_frente = false
+reflejo_sospecha = 0
+sonido = "piedra"
+
+[sub_resource type="Resource" id="ataque_2"]
+script = ExtResource("2")
+nombre = "Pisotón"
+forma = 2
+aviso = 0.6
+vida = 25
+alma = 0
+sospecha = 0
+alcance = 53
+ancho = 14
+apertura = 100
+parreable = true
+exige_frente = false
+reflejo_sospecha = 0
+sonido = "trueno"
+
+[resource]
+script = ExtResource("1")
+textura = ExtResource("3")
+id = "capataz"
+voluntad = 100
+deteccion = 86
+distancia_ataque = 45
+recuperacion = 0.85
+resistente = true
+ataques = Array[ExtResource("2")]([SubResource("ataque_0"), SubResource("ataque_1"), SubResource("ataque_2")])

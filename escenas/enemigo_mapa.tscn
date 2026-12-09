@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objetos/enemigo_mapa.gd" id="1"]
+
+[sub_resource type="CircleShape2D" id="cuerpo"]
+radius = 4.0
+
+[sub_resource type="CanvasItemMaterial" id="visible"]
+light_mode = 1
+
+[node name="Enemigo" type="CharacterBody2D"]
+collision_layer = 0
+collision_mask = 1
+motion_mode = 1
+script = ExtResource("1")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("cuerpo")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+material = SubResource("visible")

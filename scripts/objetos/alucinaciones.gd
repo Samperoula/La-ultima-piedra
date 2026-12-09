@@ -23,9 +23,8 @@ func _process(delta: float) -> void:
 
 func _sombra(pos: Vector2) -> void:
 	var s := preload("res://scripts/objetos/figura.gd").new()
-	s.color_cuerpo = Color(0, 0, 0, 0.8)
-	s.color_ojos = Color(1, 0.1, 0.1)
-	s.alto = 22
+	s.textura = Aspecto.textura("alucinacion", preload("res://resources/personajes/alma.png"))
+	s.modulate = Color(0.2, 0.14, 0.24)
 	s.global_position = pos
 	s.modulate.a = 0
 	get_parent().add_child(s)

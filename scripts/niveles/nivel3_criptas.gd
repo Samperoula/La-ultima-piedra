@@ -1,8 +1,8 @@
 extends "res://scripts/nivel.gd"
 ## Nivel 3 · Las criptas (3 a. m.) · sigilo.
 ## Cruzar el laberinto sin ser visto y esconder la piedra marcada detrás de una calavera.
-## - Almas en pena (cono de visión) → batalla especial donde hay que "Hablar".
-## - El Escribano oye los pasos: pasar con Shift (sigilo). Si te oye, el diablo te revive (−25 Alma).
+## - Almas en pena (cono de visión) → lamento en el mapa o diálogo con Interactuar.
+## - El Escribano oye los pasos: pasar con pasos cortos o con el stick inclinado. Si te oye, el diablo te revive (−25 Alma).
 ## - 3 páginas del contrato (cláusulas para la pelea final).
 ## - Fraile falso (decisión) y oferta 2 del diablo.
 ##
@@ -45,14 +45,15 @@ const FRAGMENTOS := {
 
 var almas: Array[Node2D] = []
 var escribano: Node2D
+var _nicho_pos: Vector2
 
 
 func iniciar() -> void:
 	var m := construir_mapa(PackedStringArray(MAPA), Color(0.36, 0.32, 0.38), Color(0.1, 0.09, 0.11), Color.GRAY, {
-		"arriba": preload("res://resources/arte/cripta_pared_arriba.png"),
-		"frente": preload("res://resources/arte/cripta_pared.png"),
-		"piso": preload("res://resources/arte/cripta_piso.png"),
-		"piso2": preload("res://resources/arte/cripta_piso_lapida.png"),
+		"arriba": Aspecto.textura("cripta_pared_arriba", preload("res://resources/arte/cripta_pared_arriba.png")),
+		"frente": Aspecto.textura("cripta_pared", preload("res://resources/arte/cripta_pared.png")),
+		"piso": Aspecto.textura("cripta_piso", preload("res://resources/arte/cripta_piso.png")),
+		"piso2": Aspecto.textura("cripta_piso_lapida", preload("res://resources/arte/cripta_piso_lapida.png")),
 	})
 	for p in m.get("r", []):
 		decorar("retablo", p)
@@ -62,9 +63,13 @@ func iniciar() -> void:
 		decorar("calaveras", p)
 	for p in m.get("x", []):
 		decorar("cruz", p)
-	if not volviendo_de_batalla and Estado.checkpoint.escena != Juego.escena_actual:
+	if Estado.checkpoint.escena != Juego.escena_actual:
 		jugador.global_position = m["P"][0]
 		jugador.camara.reset_smoothing()
+	var inicio := Marker2D.new()
+	inicio.name = "Inicio"
+	inicio.position = m["P"][0]
+	add_child(inicio)
 
 	# Altar 2
 	var altar := preload("res://scripts/objetos/altar.gd").new()
@@ -81,7 +86,7 @@ func iniciar() -> void:
 		pg.id = id
 		pg.radio = 14
 		pg.position = m[id][0]
-		pg.add_child(_dibujo_pagina())
+		pg.add_child(Aspecto.sprite("pagina_" + id, preload("res://resources/referencia/letter.png")))
 		pg.interactuado.connect(_on_pagina.bind(pg))
 		add_child(pg)
 
@@ -89,10 +94,13 @@ func iniciar() -> void:
 	if not Estado.flag("fraile_resuelto"):
 		var fraile := preload("res://scripts/objetos/figura.gd").new()
 		fraile.name = "FraileFalso"
-		fraile.color_cuerpo = Color(0.42, 0.32, 0.22)
+		fraile.id_textura = "fraile_falso"
 		fraile.textura = preload("res://resources/personajes/fraile.png")
 		fraile.position = m["F"][0] + Vector2(0, 6)
-		fraile.add_child(SombraFalsa.new())
+		var sombra := Aspecto.sprite("sombra_fraile", preload("res://resources/personajes/capataz.png"))
+		sombra.position.y = 6
+		sombra.modulate = Color(0.13, 0.08, 0.15, 0.7)
+		fraile.add_child(sombra)
 		var hablar := preload("res://scripts/objetos/interactuable.gd").new()
 		hablar.position = Vector2(0, -8)
 		hablar.radio = 18
@@ -109,36 +117,29 @@ func iniciar() -> void:
 
 	# Almas en pena
 	for id in ["a", "b", "c"]:
-		var clave: String = Juego.escena_actual + ":alma_" + id
-		if clave in Estado.enemigos_derrotados or not m.has(id):
+		if not m.has(id):
 			continue
-		var v := preload("res://scripts/objetos/vigia.gd").new()
-		v.name = "alma_" + id
-		v.position = m[id][0] if m.has(id) else Vector2.ZERO
 		var ruta := PackedVector2Array()
 		for p in RUTAS[id]:
 			ruta.append(p * TAM)
-		v.puntos = ruta
-		v.alcance = 56
-		v.angulo = 60
-		v.velocidad = 26
-		v.congelado = Estado.flag("oferta2_aceptada")
-		v.detectado.connect(_on_alma_detecta.bind(id))
-		add_child(v)
-		almas.append(v)
+		var alma := agregar_alma("alma_" + id, m[id][0], ruta)
+		alma.congelado = Estado.flag("oferta2_aceptada")
+		almas.append(alma)
 
 	# Nicho final
 	var nicho := preload("res://scripts/objetos/interactuable.gd").new()
 	nicho.position = m["N"][0]
+	_nicho_pos = nicho.position
 	nicho.radio = 16
-	nicho.add_child(_dibujo_nicho())
+	nicho.aviso = "Esconder piedra"
+	nicho.add_child(Aspecto.sprite("nicho", Aspecto.textura("cripta_nicho", preload("res://resources/arte/cripta_nicho.png"))))
 	nicho.interactuado.connect(_on_nicho)
 	add_child(nicho)
 
 	if not Estado.flag("oferta2_resuelta"):
 		crear_zona(Rect2(m["O"][0] - Vector2(8, 40), Vector2(16, 64)), _oferta_diablo)
 
-	if not volviendo_de_batalla and not Estado.flag("criptas_intro"):
+	if not Estado.flag("criptas_intro"):
 		Estado.poner_flag("criptas_intro")
 		_entrada()
 
@@ -146,13 +147,7 @@ func iniciar() -> void:
 func _entrada() -> void:
 	Juego.en_cinematica = true
 	await get_tree().create_timer(0.5).timeout
-	await Juego.decir([
-		["", "3 de la madrugada. Las criptas del convento."],
-		["", "Se oye una pluma que escribe sin parar… y lamentos."],
-		["Cantuña", "Achachay… (¡qué frío!) Aquí descansan los muertos del convento."],
-		["Cantuña", "Tengo que esconder la piedra en un nicho al fondo de las criptas (abajo a la derecha). Sin que nadie me vea."],
-		["", "Mantén SHIFT para caminar en sigilo. Las paredes te ocultan de los conos de luz."],
-	])
+	await Juego.hablar("criptas.entrada.1")
 	Juego.en_cinematica = false
 
 
@@ -174,30 +169,19 @@ func _on_pagina(id: String, nodo: Node) -> void:
 
 
 func _on_fraile(_id: String, fraile: Node2D) -> void:
-	await Juego.decir([["Fraile", "Hijo… ¿qué haces aquí a estas horas? Confiésate antes del amanecer."]])
-	var r := await Juego.preguntar("Cantuña", "(Su sombra no coincide con su cuerpo…)",
-		["Confesarme", "Hacerle una pregunta", "Seguir mi camino"])
+	await Juego.hablar("criptas.on_fraile.1")
+	var r := await Juego.elegir("criptas.on_fraile.2")
 	match r:
 		0:
 			Estado.sospecha += 30
-			await Juego.decir([
-				["Cantuña", "Padre… escondo algo. Una piedra."],
-				["Fraile", "Una piedra… Qué interesante. Ve en paz, hijo. Je, je…"],
-				["", "(+30 Sospecha)"],
-			])
+			await Juego.hablar("criptas.on_fraile.3")
 			if Juego.revisar_final():
 				return
 		1:
-			await Juego.decir([
-				["Cantuña", "Padre, ¿qué oración rezan los franciscanos al toque del Ángelus?"],
-				["Fraile", "¿El… Ángelus? Eh… la de… siempre. ¿Qué importa eso?"],
-				["Cantuña", "Cualquier fraile lo sabría. ¡Tú no eres un fraile!"],
-				["Fraile", "…Muy listo, Cantuña. Muy listo."],
-				["", "La figura se deshace en humo negro. Tu sospecha era cierta."],
-			])
+			await Juego.hablar("criptas.on_fraile.4")
 			Estado.poner_flag("fraile_desenmascarado")
 		2:
-			await Juego.decir([["Cantuña", "No tengo tiempo, padre."]])
+			await Juego.hablar("criptas.on_fraile.5")
 			return
 	Estado.poner_flag("fraile_resuelto")
 	var t := create_tween()
@@ -208,21 +192,15 @@ func _on_fraile(_id: String, fraile: Node2D) -> void:
 func _on_escribano() -> void:
 	Sonido.tocar("descubierto")
 	Juego.en_cinematica = true
-	await Juego.decir([["Escribano", "¡¿Quién anda ahí?! ¡Pasos! ¡AMO, UN INTRUSO!"]])
+	await Juego.hablar("criptas.on_escribano.1")
 	Juego.en_cinematica = false
 	await revivir_en_mapa()
 
 
-func _on_alma_detecta(_v: Node2D, id: String) -> void:
-	Sonido.tocar("descubierto")
-	Juego.iniciar_batalla("alma", Juego.escena_actual + ":alma_" + id, jugador.global_position)
-
-
 func _oferta_diablo() -> void:
 	Juego.en_cinematica = true
-	await Juego.decir([["Diablo", "Estas criptas son un laberinto, Cantuña. Y están llenas de almas… celosas."]])
-	var r := await Juego.preguntar("Diablo", "Puedo mostrarte el camino. Nadie te verá.",
-		["Rechazar", "Aceptar (−15 Alma, +25 Sospecha)"])
+	await Juego.hablar("criptas.oferta_diablo.1")
+	var r := await Juego.elegir("criptas.oferta_diablo.2")
 	Estado.poner_flag("oferta2_resuelta")
 	if r == 1:
 		Estado.alma -= 15
@@ -232,50 +210,45 @@ func _oferta_diablo() -> void:
 			if is_instance_valid(a):
 				a.congelado = true
 		escribano.sordo = true
-		await Juego.decir([["Diablo", "Las almas se apartan. Aunque… ¿qué querrás esconder al fondo?"]])
+		_iluminar_ruta()
+		await Juego.hablar("criptas.oferta_diablo.3")
 		if Juego.revisar_final():
 			return
 	else:
-		await Juego.decir([["Cantuña", "Encontraré el camino yo solo."]])
+		await Juego.hablar("criptas.oferta_diablo.4")
 	Juego.en_cinematica = false
 
 
 func _on_nicho(_id: String) -> void:
-	await Juego.decir([
-		["", "Un nicho con una calavera. Detrás hay un hueco del tamaño de una piedra."],
-		["", "Cantuña esconde la piedra marcada detrás de la calavera."],
-	])
+	await Juego.hablar("criptas.on_nicho.1")
 	Estado.poner_flag("piedra_escondida")
 	Sonido.tocar("susurro", 0.6)
-	await Juego.decir([["", "Desde la oscuridad se oye una voz: «…¿Seguro?»"]])
-	await Juego.decir([["Cantuña", "Ahora solo tengo que llegar al amanecer."]])
+	await Juego.hablar("criptas.on_nicho.2")
+	await Juego.hablar("criptas.on_nicho.3")
 	Estado.checkpoint = {"escena": "", "pos": Vector2.ZERO}
 	Juego.cambiar_escena(Datos.NIVEL_4)
 
 
-func _dibujo_pagina() -> Node2D:
-	var d := Polygon2D.new()
-	d.polygon = PackedVector2Array([Vector2(-4, -6), Vector2(4, -6), Vector2(5, 5), Vector2(-5, 4)])
-	d.color = Color(0.9, 0.85, 0.65)
-	return d
-
-
-func _dibujo_nicho() -> Node2D:
-	var n := Node2D.new()
-	var hueco := Polygon2D.new()
-	hueco.polygon = PackedVector2Array([Vector2(-7, -14), Vector2(7, -14), Vector2(7, 0), Vector2(-7, 0)])
-	hueco.color = Color(0.04, 0.03, 0.04)
-	n.add_child(hueco)
-	var craneo := Polygon2D.new()
-	craneo.polygon = PackedVector2Array([Vector2(-4, -10), Vector2(4, -10), Vector2(5, -5), Vector2(2, -2), Vector2(-2, -2), Vector2(-5, -5)])
-	craneo.color = Color(0.85, 0.82, 0.72)
-	n.add_child(craneo)
-	return n
-
-
-class SombraFalsa extends Node2D:
-	## La sombra del fraile falso tiene cuernos.
-	func _draw() -> void:
-		draw_colored_polygon(PackedVector2Array([Vector2(-3, 0), Vector2(3, 0), Vector2(8, 12), Vector2(-8, 12)]), Color(0, 0, 0, 0.5))
-		draw_colored_polygon(PackedVector2Array([Vector2(-6, 12), Vector2(-3, 12), Vector2(-7, 17)]), Color(0, 0, 0, 0.5))
-		draw_colored_polygon(PackedVector2Array([Vector2(6, 12), Vector2(3, 12), Vector2(7, 17)]), Color(0, 0, 0, 0.5))
+func _iluminar_ruta() -> void:
+	var origen: Vector2i = Vector2i(jugador.position / TAM)
+	var destino := Vector2i(_nicho_pos / TAM)
+	var visitados := {origen: origen}
+	var cola: Array[Vector2i] = [origen]
+	var indice := 0
+	while indice < cola.size() and not visitados.has(destino):
+		var actual := cola[indice]
+		indice += 1
+		for paso in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			var siguiente: Vector2i = actual + paso
+			if siguiente.y < 0 or siguiente.y >= grid.size() or siguiente.x < 0 or siguiente.x >= grid[siguiente.y].length():
+				continue
+			if grid[siguiente.y][siguiente.x] != "#" and not visitados.has(siguiente):
+				visitados[siguiente] = actual
+				cola.append(siguiente)
+	var cursor := destino
+	var cuenta := 0
+	while visitados.has(cursor) and cursor != origen:
+		if cuenta % 4 == 0:
+			decorar("vela", Vector2(cursor * TAM) + Vector2.ONE * TAM / 2.0)
+		cursor = visitados[cursor]
+		cuenta += 1

@@ -23,7 +23,10 @@ var sospecha := 0:
 		sospecha = clampi(v, 0, SOSPECHA_MAX)
 		cambio.emit()
 
-var tiene_herramientas := false  ## Farol, rosario y agua bendita (se obtienen en el pacto)
+var tiene_herramientas := false:
+	set(valor):
+		tiene_herramientas = valor
+		cambio.emit()
 var aceite := 6:
 	set(v):
 		aceite = maxi(v, 0)
@@ -97,7 +100,7 @@ func danar(cantidad: int) -> String:
 ## El diablo te revive: no hay game over, pero cobra Alma.
 func revivir() -> void:
 	alma -= ALMA_POR_REVIVIR
-	vida = maxi(vida, VIDA_AL_REVIVIR)
+	vida = VIDA_AL_REVIVIR
 
 
 ## "" si no hay final; si no, el tipo de condenación.
@@ -116,3 +119,37 @@ func nivel_alma() -> int:
 	if alma >= 30:
 		return 1
 	return 2
+
+func aceptar_clausula(clausula: String, esperada: String) -> bool:
+	if clausula not in clausulas:
+		return false
+	var correcta := clausula == esperada
+	sospecha += -10 if correcta else 10
+	return correcta
+
+
+func usar_altar(clave: String, pos: Vector2) -> bool:
+	checkpoint = {"escena": Juego.escena_actual, "pos": pos}
+	if clave in altares_usados or vida == VIDA_MAX:
+		return false
+	altares_usados.append(clave)
+	vida += 15
+	return true
+
+
+func objetivo_actual() -> String:
+	if Juego.escena_actual == Datos.NIVEL_1:
+		if not flag("carta"):
+			return "Lee la carta del fraile."
+		if not flag("planos_resueltos"):
+			return "Ordena los planos en la mesa."
+		if not flag("pacto_firmado"):
+			return "Firma el pacto."
+		return "Baja a la cantera." if tiene_herramientas else "Recoge las tres herramientas."
+	if Juego.escena_actual == Datos.NIVEL_2:
+		return "Sube a las criptas." if flag("piedra_marcada") else "Roba la piedra marcada."
+	if Juego.escena_actual == Datos.NIVEL_3:
+		return "Esconde la piedra detrás de una calavera."
+	if Juego.escena_actual == Datos.NIVEL_4:
+		return "Resiste hasta el amanecer." if flag("llegar_amanecer") else "Saca la piedra falsa."
+	return ""

@@ -1,0 +1,37 @@
+{
+  "comun.revivir": {
+    "lineas": [
+      ["Diablo", "Levántate, Cantuña. Tu alma no se me escapa tan fácil."],
+      ["", "El diablo te revive. (−25 Alma)"]
+    ]
+  },
+  "combate.oferta": {
+    "quien": "Diablo",
+    "texto": "Dame parte de tu alma y ganarás este combate.",
+    "rechazo": 0,
+    "opciones": [
+      {"texto": "Rechazar", "valor": 0},
+      {"texto": "Aceptar (−25 Alma, +25 Sospecha)", "valor": 1}
+    ]
+  },
+  "almas.compassion": {
+    "quien": "Alma en pena",
+    "texto": "¿Tú también firmaste…?",
+    "rechazo": 1,
+    "opciones": [
+      {"texto": "No estás sola", "valor": 0},
+      {"texto": "Apártate", "valor": 1}
+    ]
+  },
+  "almas.paz": {
+    "lineas": [
+      ["Alma en pena", "Nadie nos dijo que había letra pequeña… Gracias."]
+    ]
+  },
+  "cantera.piedra_recogida": {
+    "lineas": [
+      ["Capataz", "El amo… lo sabrá…"],
+      ["", "Cantuña recoge la piedra marcada. (+10 Sospecha)"]
+    ]
+  }
+}

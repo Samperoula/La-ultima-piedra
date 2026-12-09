@@ -1,0 +1,93 @@
+{
+  "atrio.entrada.1": {
+    "lineas": [
+      [
+        "",
+        "Amanece. Suenan las campanas de San Francisco."
+      ],
+      [
+        "Cantuña",
+        "Inti ya casi sale… (el sol)"
+      ],
+      [
+        "",
+        "El atrio está terminado… salvo por un hueco en el suelo."
+      ],
+      [
+        "Diablo",
+        "FALTA UNA. ¿DÓNDE ESTÁ, CANTUÑA?"
+      ]
+    ]
+  },
+  "atrio.entrada.2": {
+    "lineas": [
+      [
+        "Diablo",
+        "No importa. Traje otra. Cuando salga el sol, la obra estará completa."
+      ],
+      [
+        "Cantuña",
+        "Una piedra falsa… Si se queda en el hueco, el pacto se cumple."
+      ],
+      [
+        "",
+        "Escóndete entre las columnas. Acércate al hueco sin que su mirada roja te toque y saca la piedra falsa."
+      ]
+    ]
+  },
+  "atrio.on_hueco.1": {
+    "lineas": [
+      [
+        "",
+        "Cantuña arranca la piedra falsa del hueco y la lanza lejos."
+      ]
+    ]
+  },
+  "atrio.on_hueco.2": {
+    "lineas": [
+      [
+        "Diablo",
+        "…Estás cansado, Cantuña. Yo también."
+      ]
+    ]
+  },
+  "atrio.on_hueco.3": {
+    "quien": "Diablo",
+    "texto": "Dime dónde escondiste la piedra y te dejo en paz…",
+    "rechazo": 0,
+    "opciones": [
+      {
+        "texto": "Nunca",
+        "valor": 0
+      },
+      {
+        "texto": "Decirle dónde está",
+        "valor": 1
+      }
+    ]
+  },
+  "atrio.on_hueco.4": {
+    "lineas": [
+      [
+        "Cantuña",
+        "Está… en las criptas. Detrás de una calavera."
+      ],
+      [
+        "Diablo",
+        "Gracias, Cantuña. Eso era todo lo que necesitaba."
+      ]
+    ]
+  },
+  "atrio.on_hueco.5": {
+    "lineas": [
+      [
+        "Cantuña",
+        "Nunca. Shuk rumi illanmi. (Falta una piedra.) Y así se quedará."
+      ],
+      [
+        "Diablo",
+        "Entonces… basta de juegos."
+      ]
+    ]
+  }
+}

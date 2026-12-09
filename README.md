@@ -1,75 +1,38 @@
 # La Última Piedra
 
-RPG por turnos de terror basado en la leyenda de Cantuña (Quito, 1574). PyWeekend 19 · ESPOL.
-Motor: **Godot 4.7** (GDScript, renderer Compatibility para web).
+Acción en tiempo real, terror y sigilo en el Quito de 1574. Basado en la leyenda de Cantuña. PyWeekend 19 · ESPOL.
 
-**Jugar:** https://samperoula.github.io/goooooo/
+## Ejecutar
 
-## Cómo está armado
+Abre `project.godot` con Godot 4.7 y ejecuta el proyecto. La escena `escenas/main.tscn` contiene el televisor y un SubViewport de 640×360. Las transiciones de nivel usan `Juego.cambiar_escena()` para conservar el marco, la HUD y la caja de diálogo.
 
-El juego corre **dentro de un televisor**: `escenas/main.tscn` dibuja la TV y la pantalla es un
-`SubViewport` de 640×360. Al presionar **INICIAR** (o Enter) se enciende y empieza la intro.
+| Acción | Teclado | Mando |
+| --- | --- | --- |
+| Moverse / elegir respuestas | WASD o flechas | Cruceta o stick |
+| Orar | J | X |
+| Parry / rechazar respuesta | K | A |
+| Farol / agua bendita | L, toque o mantener 0,45 s | Y |
+| Interactuar / confirmar | E | B |
 
-> ⚠️ Para cambiar de escena usa siempre `Juego.cambiar_escena("res://...")`, nunca
-> `get_tree().change_scene_to_file()` (eso cambiaría la TV entera).
+El personaje conserva las ocho direcciones, las hojas de animación y los valores de velocidad (100), aceleración (1500) y fricción (4000) de `goooooo (2).zip`. El modo de ocho botones del documento es el predeterminado. Para probar el dash del prototipo, activa **Habilitar dash** en `escenas/player.tscn`. se acciona con Shift o RB y conserva el impulso, la recuperación y el enfriamiento del ZIP.
 
+## Editar el juego
+
+- **Combate.** Reutiliza `escenas/enemigo_mapa.tscn` y asigna uno de los perfiles de `resources/combate/` en el Inspector. Cada ataque del perfil configura forma, duración del aviso, alcance, daño, sonido y si admite parry. Ajusta las ventanas compartidas y el combo en `scripts/player.gd`. Los jefes usan el mismo sistema con objetivos de escena.
+- **Interacciones.** Usa `scripts/objetos/interactuable.gd` en un Area2D. El Inspector permite editar el radio, el aviso y las líneas simples. Conecta `interactuado` cuando la interacción deba cambiar el progreso o abrir una decisión. Los puntos del Capataz se mueven en el grupo `Piedras` de la cantera.
+- **Diálogos.** Edita los JSON de `resources/dialogos/`. Cada entrada tiene un ID estable. `lineas` contiene pares `[personaje, texto]`. `Juego.hablar(id)` puede encadenar otra entrada con `siguiente`. Para una elección, usa `quien`, `texto` y `opciones`. Cada opción contiene `texto`, un `valor` estable y, opcionalmente, `siguiente`. `rechazo` indica el índice de la opción que selecciona K o que se ejecuta al expirar un temporizador. Mantén los valores al reordenar las opciones y ajusta el índice de rechazo. Los efectos de cada decisión se aplican en el nivel que llama a `Juego.elegir(id)`.
+- **Arte.** Los PNG del prototipo están en `resources/referencia/`. El juego usa sus hojas de Cantuña, televisor, suelo, cama, escritorio, retratos y carta. Los bocetos y las variantes restantes de esa carpeta quedan disponibles para edición. La carpeta `stolen/` del ZIP contiene dos hojas de procedencia sin identificar en los adjuntos y quedó fuera del proyecto. Consulta el [inventario de PNG](resources/reemplazos/README.md) para reemplazar los recursos provisionales.
+- **Estado.** El autoload `Estado` conserva recursos, decisiones, páginas del contrato y puntos de control. El HUD reacciona a su señal `cambio`. La secuencia usa taller → cantera → criptas → atrio, con tres altares y cuatro finales.
+
+## Exportar y probar
+
+Usa el preset **Web** con Thread Support desactivado. Para compilar sin sobrescribir los archivos de la raíz:
+
+```sh
+mkdir -p /tmp/la-ultima-piedra-web
+godot --headless --path . --import
+godot --headless --path . --export-release Web /tmp/la-ultima-piedra-web/index.html
+python3 -m http.server 3000 --directory /tmp/la-ultima-piedra-web
 ```
-escenas/
-  main.tscn               TV + pantalla (HUD, diálogo y fundido viven aquí)
-  intro.tscn              lluvia + título
-  player.tscn             Cantuña
-  batalla.tscn            batalla por turnos (genérica)
-  final.tscn              finales / fin de la demo
-  niveles/
-    nivel1_taller.tscn    fraile → puzzle de planos → pacto
-    nivel2_cantera.tscn   demonios, obrero, altar, oferta 1, arena del Capataz
-    nivel3_criptas.tscn   laberinto (mapa en texto dentro del script), almas, Escribano
-    nivel4_atrio.tscn     columnas, mirada del diablo, piedra falsa, Lucifer
-scripts/
-  datos.gd     (autoload) enemigos, ataques, defensas, colores → BALANCEAR AQUÍ
-  estado.gd    (autoload) Vida, Alma, Sospecha, herramientas, decisiones
-  juego.gd     (autoload) cambio de escena, batallas, diálogos, finales
-  nivel.gd     base de todos los niveles
-  batalla.gd   lógica del combate
-  objetos/     pared, interactuable, altar, enemigo_mapa, puerta, figura
-  ui/          hud, dialogo, fade, puzzle_planos, tv, crt.gdshader
-resources/     sprites (Cantuña, piso, boceto de la TV)
-```
 
-## Recetas rápidas
-
-| Quiero… | Cómo |
-|---|---|
-| Un diálogo | `await Juego.decir([["Fraile", "Hola"], ["Cantuña", "..."]])` |
-| Una decisión | `var i = await Juego.preguntar("Diablo", "¿Aceptas?", ["No", "Sí"])` |
-| Una pared/mueble | Instanciar nodo `StaticBody2D` con `objetos/pared.gd`, ajustar `tamano` |
-| Algo para interactuar | `Area2D` con `objetos/interactuable.gd`; texto simple en `lineas` ("Quien: texto") o conectar la señal `interactuado` |
-| Un enemigo en el mapa | `Area2D` con `objetos/enemigo_mapa.gd`, `id_enemigo` = clave de `Datos.ENEMIGOS` |
-| Un enemigo nuevo | Agregarlo en `Datos.ENEMIGOS` (y sus ataques en `Datos.ATAQUES`) |
-| Bajar/subir barras | `Estado.vida -= 10`, `Estado.alma -= 20`, `Estado.sospecha += 15` y luego `Juego.revisar_final()` |
-
-## Estado: juego completo jugable de principio a fin ✅
-- TV con INICIAR, encendido CRT, perilla de volumen, pantalla completa (F11)
-- Intro → Nivel 1 (taller) → Nivel 2 (cantera + jefe El Capataz) → Nivel 3 (criptas, sigilo) → Nivel 4 (atrio + Lucifer) → finales y créditos
-- Batallas: cargador (normal), Capataz (3 piedras + Cortar cuerda), almas en pena (Hablar), Lucifer (6 campanadas + Citar cláusula)
-- Sigilo: conos de visión que las paredes tapan, Escribano que oye pasos (Shift = sigilo)
-- 3 ofertas del diablo, obrero, fraile falso, 3 páginas del contrato, 3 altares (checkpoints)
-- Vida/Alma/Sospecha, rosario, revivir (−25 Alma), alucinaciones con Alma baja
-- 4 finales: Salvación, Verdad oculta (secreto), Condenación por Alma, Condenación por Sospecha
-- **Música andina de terror 100% original** (quena, rondador, charango, bombo legüero, campanas), compuesta y
-  sintetizada por `herramientas/generar_musica.py` → `sonidos/musica/*.ogg`. Sin derechos de terceros (CC0).
-- **Arte pixel original** (`herramientas/generar_arte.py`): Cantuña con poncho rojo y sombrero de paño, retablos
-  dorados quiteños, criptas con lápidas y calaveras, atrio de piedra andesita y fachada de San Francisco.
-- Palabras en **kichwa** en los diálogos (con traducción) y glosario en los créditos.
-
-## Para el equipo (pendiente)
-- **Arte:** reemplazar formas provisionales por sprites: `objetos/figura.gd` (NPCs), `objetos/vigia.gd` (almas/diablo),
-  `objetos/escribano.gd`, `DibujoEnemigo` en `batalla.gd`, `ui/tv.gd` (la TV). Cantuña: animaciones arriba/abajo.
-- **Historia:** revisar textos (están en los scripts de cada nivel y en `datos.gd`). Nombres en créditos (`final.gd`).
-- **Audio:** música/efectos Creative Commons → `Sonido.ARCHIVOS` en `scripts/sonido.gd`.
-- **Pruebas:** jugar con 2–3 personas y medir que dure menos de 15 min (el tiempo sale en la pantalla final).
-
-Hecho con Godot 4.7 (debería abrir también en 4.4+).
-
-## Publicar en GitHub Pages
-Proyecto → Exportar → **Web** (Thread Support desactivado) → exporta a `index.html` en la raíz. Hacer commit y push.
+La exportación incluye los catálogos de diálogo. En pruebas de juego, comprueba los tres resultados de defensa, los costos de las ofertas, la recogida y el escondite de la piedra, y las seis campanadas. El presupuesto del diseño es de 14 minutos y se verifica jugando de principio a fin con personas que no conozcan el juego.

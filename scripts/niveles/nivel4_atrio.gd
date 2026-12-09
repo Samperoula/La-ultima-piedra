@@ -3,7 +3,7 @@ extends "res://scripts/nivel.gd"
 ## Parte A: el diablo busca entre las columnas con su mirada roja (si te ve: −40 Vida).
 ##          Hay que acercarse al hueco sin ser visto y sacar la piedra falsa.
 ##          Oferta 3: "Dime dónde está la piedra" (aceptar = Condenación).
-## Parte B: batalla final contra Lucifer (aguantar 6 campanadas).
+## Parte B: combate final en el atrio contra Lucifer (aguantar 6 campanadas).
 ##
 ## MAPA: '#' pared · 'o' columna · P inicio · L altar · H hueco · D diablo (inicio de ruta)
 
@@ -28,25 +28,32 @@ const MAPA := [
 ]
 
 const RUTA_DIABLO := [Vector2(0, 0), Vector2(10, 0), Vector2(10, 7), Vector2(0, 7)]
-const DANO_MIRADA := 40
+const SEGUNDOS_ENTRE_CAMPANADAS := 20.0
+const TOTAL_CAMPANADAS := 6
 
-var diablo: Node2D
+var diablo: EnemigoMapa
+var lucifer: EnemigoMapa
+var _campanadas := 0
+var _tiempo := 0.0
+var _resistiendo := false
+var _argumento := ""
+var _losas: Dictionary = {}
 var hueco: Node2D
-var piedra_falsa: Polygon2D
+var piedra_falsa: Sprite2D
 
 
 func iniciar() -> void:
 	var m := construir_mapa(PackedStringArray(MAPA), Color(0.4, 0.36, 0.33), Color(0.5, 0.46, 0.42), Color(0.62, 0.58, 0.52), {
-		"arriba": preload("res://resources/arte/atrio_pared_arriba.png"),
-		"frente": preload("res://resources/arte/atrio_pared.png"),
-		"piso": preload("res://resources/arte/atrio_piso.png"),
-		"columna": preload("res://resources/arte/columna.png"),
+		"arriba": Aspecto.textura("atrio_pared_arriba", preload("res://resources/arte/atrio_pared_arriba.png")),
+		"frente": Aspecto.textura("atrio_pared", preload("res://resources/arte/atrio_pared.png")),
+		"piso": Aspecto.textura("atrio_piso", preload("res://resources/arte/atrio_piso.png")),
+		"columna": Aspecto.textura("atrio_columna", preload("res://resources/arte/columna.png")),
 	})
 	for p in m.get("v", []):
 		decorar("vela", p)
 	for p in m.get("x", []):
 		decorar("cruz", p)
-	if not volviendo_de_batalla and Estado.checkpoint.escena != Juego.escena_actual:
+	if Estado.checkpoint.escena != Juego.escena_actual:
 		jugador.global_position = m["P"][0]
 		jugador.camara.reset_smoothing()
 	if has_node("Inicio") == false:
@@ -56,7 +63,7 @@ func iniciar() -> void:
 		add_child(ini)
 
 	var fachada := Sprite2D.new()
-	fachada.texture = preload("res://resources/arte/fachada.png")
+	fachada.texture = Aspecto.textura("fachada", preload("res://resources/arte/fachada.png"))
 	fachada.centered = false
 	fachada.z_index = 2
 	add_child(fachada)
@@ -71,13 +78,12 @@ func iniciar() -> void:
 	hueco = preload("res://scripts/objetos/interactuable.gd").new()
 	hueco.position = m["H"][0]
 	hueco.radio = 16
-	var agujero := Polygon2D.new()
-	agujero.polygon = PackedVector2Array([Vector2(-8, -8), Vector2(8, -8), Vector2(8, 8), Vector2(-8, 8)])
-	agujero.color = Color(0.08, 0.06, 0.05)
+	hueco.aviso = "Sacar piedra falsa"
+	var agujero := Aspecto.sprite("hueco_atrio", Aspecto.textura("atrio_piso", preload("res://resources/arte/atrio_piso.png")))
+	agujero.modulate = Color(0.25, 0.22, 0.18)
 	hueco.add_child(agujero)
-	piedra_falsa = Polygon2D.new()
-	piedra_falsa.polygon = PackedVector2Array([Vector2(-7, -7), Vector2(7, -7), Vector2(7, 7), Vector2(-7, 7)])
-	piedra_falsa.color = Color(0.55, 0.15, 0.12)
+	piedra_falsa = Aspecto.sprite("piedra_falsa", preload("res://resources/arte/cantera_pared_arriba.png"))
+	piedra_falsa.modulate = Color(1.0, 0.62, 0.58)
 	piedra_falsa.visible = false
 	hueco.add_child(piedra_falsa)
 	hueco.activo = false
@@ -85,24 +91,22 @@ func iniciar() -> void:
 	add_child(hueco)
 
 	# El diablo y su mirada
-	diablo = preload("res://scripts/objetos/vigia.gd").new()
-	diablo.estilo = "diablo"
-	diablo.position = m["D"][0]
 	var ruta := PackedVector2Array()
-	for p in RUTA_DIABLO:
-		ruta.append(p * TAM)
-	diablo.puntos = ruta
-	diablo.alcance = 92
-	diablo.angulo = 70
+	for paso in RUTA_DIABLO:
+		ruta.append(paso * TAM)
+	diablo = enemigo_mapa("MiradaLucifer", m["D"][0], preload("res://resources/combate/mirada.tres"), ruta)
+	diablo.vision_dirigida = true
+	diablo.seguir_objetivo = false
+	diablo.oferta_disponible = false
+	diablo.congelado = true
 	diablo.velocidad = 34
-	diablo.pausa = 0.8
-	diablo.color_cono = Color(1, 0.1, 0.05, 0.22)
-	diablo.detectado.connect(_on_visto)
 	add_child(diablo)
+	_preparar_losas(hueco.position)
 
 	if Estado.flag("piedra_falsa_colocada"):
 		piedra_falsa.visible = true
 		hueco.activo = true
+		diablo.congelado = false
 	else:
 		_entrada()
 
@@ -112,12 +116,7 @@ func _entrada() -> void:
 	diablo.congelado = true
 	Sonido.tocar("campana")
 	await get_tree().create_timer(0.8).timeout
-	await Juego.decir([
-		["", "Amanece. Suenan las campanas de San Francisco."],
-		["Cantuña", "Inti ya casi sale… (el sol)"],
-		["", "El atrio está terminado… salvo por un hueco en el suelo."],
-		["Diablo", "FALTA UNA. ¿DÓNDE ESTÁ, CANTUÑA?"],
-	])
+	await Juego.hablar("atrio.entrada.1")
 	Sonido.tocar("trueno")
 	await Juego.fade.destello(Color(0.8, 0.1, 0.05), 2)
 	piedra_falsa.visible = true
@@ -125,32 +124,11 @@ func _entrada() -> void:
 	var t := create_tween()
 	t.tween_property(piedra_falsa, "scale", Vector2.ONE, 0.5)
 	await t.finished
-	await Juego.decir([
-		["Diablo", "No importa. Traje otra. Cuando salga el sol, la obra estará completa."],
-		["Cantuña", "Una piedra falsa… Si se queda en el hueco, el pacto se cumple."],
-		["", "Escóndete entre las columnas. Acércate al hueco sin que su mirada roja te toque y saca la piedra falsa."],
-	])
+	await Juego.hablar("atrio.entrada.2")
 	Estado.poner_flag("piedra_falsa_colocada")
 	hueco.activo = true
 	diablo.congelado = false
 	Juego.en_cinematica = false
-
-
-func _on_visto(_v: Node2D) -> void:
-	Sonido.tocar("descubierto")
-	Juego.en_cinematica = true
-	await Juego.fade.destello(Color(1, 0.1, 0.05), 2)
-	var r := Estado.danar(DANO_MIRADA)
-	await Juego.decir([["Diablo", "¡TE VEO, CANTUÑA!"], ["", "Su mirada te quema. (−%d Vida)" % DANO_MIRADA]])
-	Juego.en_cinematica = false
-	if r == "revive":
-		await revivir_en_mapa()
-		return
-	if r == "rosario":
-		await Juego.decir([["", "¡El rosario se rompe y te salva!"]])
-	await Juego.fade.oscurecer(0.3)
-	volver_al_checkpoint()
-	await Juego.fade.aclarar(0.3)
 
 
 func _on_hueco(_id: String) -> void:
@@ -158,44 +136,97 @@ func _on_hueco(_id: String) -> void:
 		return
 	Juego.en_cinematica = true
 	diablo.congelado = true
+	hueco.activo = false
 	Sonido.tocar("piedra")
 	var t := create_tween()
 	t.tween_property(piedra_falsa, "position", Vector2(0, 20), 0.4)
 	t.parallel().tween_property(piedra_falsa, "modulate:a", 0.0, 0.4)
 	await t.finished
 	piedra_falsa.visible = false
-	await Juego.decir([["", "Cantuña arranca la piedra falsa del hueco y la lanza lejos."]])
+	await Juego.hablar("atrio.on_hueco.1")
 	# Oferta 3: la última tentación
-	await Juego.decir([["Diablo", "…Estás cansado, Cantuña. Yo también."]])
-	var r := await Juego.preguntar("Diablo", "Dime dónde escondiste la piedra y te dejo en paz…",
-		["Nunca", "Decirle dónde está"])
+	await Juego.hablar("atrio.on_hueco.2")
+	var r := await Juego.elegir("atrio.on_hueco.3")
 	if r == 1:
-		await Juego.decir([
-			["Cantuña", "Está… en las criptas. Detrás de una calavera."],
-			["Diablo", "Gracias, Cantuña. Eso era todo lo que necesitaba."],
-		])
+		await Juego.hablar("atrio.on_hueco.4")
 		Estado.sospecha = Estado.SOSPECHA_MAX
 		Juego.en_cinematica = false
 		Juego.revisar_final()
 		return
-	await Juego.decir([
-		["Cantuña", "Nunca. Shuk rumi illanmi. (Falta una piedra.) Y así se quedará."],
-		["Diablo", "Entonces… basta de juegos."],
-	])
+	await Juego.hablar("atrio.on_hueco.5")
 	Juego.en_cinematica = false
-	Juego.iniciar_batalla("lucifer", "lucifer", jugador.global_position)
+	_empezar_amanecer()
 
 
-class Fachada extends Node2D:
-	## Fachada provisional de la iglesia de San Francisco (filas 0-1 del mapa).
-	func _draw() -> void:
-		draw_rect(Rect2(0, 0, 640, 32), Color(0.75, 0.72, 0.66))
-		for x in range(0, 640, 24):
-			draw_line(Vector2(x, 0), Vector2(x, 32), Color(0.6, 0.57, 0.52), 1.0)
-		draw_rect(Rect2(0, 26, 640, 6), Color(0.55, 0.5, 0.45))
-		# torres y puerta
-		for x in [200, 424]:
-			draw_rect(Rect2(x, 0, 16, 32), Color(0.85, 0.82, 0.76))
-			draw_rect(Rect2(x + 4, 6, 8, 10), Color(0.2, 0.18, 0.2))
-		draw_rect(Rect2(300, 6, 40, 26), Color(0.35, 0.22, 0.12))
-		draw_arc(Vector2(320, 12), 20, PI, TAU, 16, Color(0.6, 0.5, 0.3), 2.0)
+func _preparar_losas(centro: Vector2) -> void:
+	var clausulas := [
+		Datos.CLAUSULA_TODA_PIEDRA, Datos.CLAUSULA_PRIMER_RAYO,
+		Datos.CLAUSULA_SI_Y_SOLO_SI, Datos.PISTA_OBRERO,
+	]
+	var nombres := ["toda_piedra", "primer_rayo", "si_y_solo_si", "obrero"]
+	var posiciones := [Vector2(-64, 0), Vector2(0, 32), Vector2(64, 0), Vector2(0, -32)]
+	for i in clausulas.size():
+		var clausula: String = clausulas[i]
+		if clausula not in Estado.clausulas:
+			continue
+		var losa := crear_interaccion(centro + posiciones[i], clausula, _citar.bind(clausula), 11)
+		losa.add_child(Aspecto.sprite("losa_" + nombres[i], preload("res://resources/arte/cripta_piso_lapida.png")))
+		losa.activo = false
+		losa.visible = false
+		_losas[clausula] = losa
+
+
+func _empezar_amanecer() -> void:
+	diablo.queue_free()
+	lucifer = enemigo_mapa("Lucifer", hueco.position + Vector2(0, -40), preload("res://resources/combate/lucifer.tres"), PackedVector2Array())
+	lucifer.escala_sprite = 2.2
+	lucifer.velocidad = 25.0
+	lucifer.alerta = true
+	add_child(lucifer)
+	Sonido.ambiente("lucifer")
+	_resistiendo = true
+	Estado.poner_flag("llegar_amanecer")
+	_siguiente_declaracion()
+
+
+func _process(delta: float) -> void:
+	if not _resistiendo or not Juego.jugador_puede_moverse():
+		return
+	_tiempo -= delta
+	if _tiempo > 0.0:
+		return
+	_campanadas += 1
+	Sonido.tocar("campana")
+	if _campanadas == TOTAL_CAMPANADAS:
+		_resistiendo = false
+		_activar_losas(false)
+		Juego.ir_a_final("verdad_oculta" if Estado.flag("obrero_ayudado") and Estado.flag("fraile_desenmascarado") else "salvacion")
+		return
+	_siguiente_declaracion()
+
+
+func _siguiente_declaracion() -> void:
+	_tiempo = SEGUNDOS_ENTRE_CAMPANADAS
+	var declaracion: Dictionary = Datos.FRASES_LUCIFER[_campanadas]
+	_argumento = declaracion.clausula
+	if _argumento not in _losas and _argumento == Datos.PISTA_OBRERO:
+		declaracion = Datos.FRASES_LUCIFER[2]
+		_argumento = declaracion.clausula
+	_activar_losas(true)
+	Juego.hud.avisar("%d / %d campanadas\nLucifer: %s" % [_campanadas, TOTAL_CAMPANADAS, declaracion.frase])
+
+
+func _activar_losas(activo: bool) -> void:
+	for losa in _losas.values():
+		losa.activo = activo
+		losa.visible = activo
+
+
+func _citar(clausula: String) -> void:
+	_activar_losas(false)
+	var correcta := Estado.aceptar_clausula(clausula, _argumento)
+	if Juego.revisar_final():
+		return
+	if correcta and is_instance_valid(lucifer):
+		lucifer.aturdir(2.5)
+	Juego.hud.avisar("¡Indio astuto!  −10 Sospecha" if correcta else "Lucifer se ríe.  +10 Sospecha")

@@ -10,25 +10,27 @@ var muestra_hud := true
 
 @onready var jugador: CharacterBody2D = $Jugador
 
-var volviendo_de_batalla := false
+var alucinaciones: Node2D
 
 
 func _ready() -> void:
 	jugador.poner_limites_camara(limites)
 	jugador.luz.enabled = oscuro
-	if Juego.posicion_retorno != null and Juego.mapa_retorno == Juego.escena_actual:
-		jugador.global_position = Juego.posicion_retorno
-		volviendo_de_batalla = true
-	elif Estado.checkpoint.escena == Juego.escena_actual:
+	if Estado.checkpoint.escena == Juego.escena_actual:
 		jugador.global_position = Estado.checkpoint.pos
 	elif has_node("Inicio"):
 		jugador.global_position = $Inicio.global_position
-	Juego.posicion_retorno = null
 	jugador.camara.reset_smoothing()
 	Sonido.ambiente(ambiente)
-	if Estado.nivel_alma() >= 1:
-		add_child(preload("res://scripts/objetos/alucinaciones.gd").new())
+	Estado.cambio.connect(_actualizar_alma)
+	_actualizar_alma()
 	iniciar()
+
+
+func _actualizar_alma() -> void:
+	if Estado.nivel_alma() >= 1 and not is_instance_valid(alucinaciones):
+		alucinaciones = preload("res://scripts/objetos/alucinaciones.gd").new()
+		add_child(alucinaciones)
 
 
 ## Sobrescribe esto en cada nivel para su lógica propia.
@@ -64,11 +66,10 @@ func revivir_en_mapa() -> bool:
 	Juego.en_cinematica = true
 	await Juego.fade.oscurecer(0.5)
 	volver_al_checkpoint()
-	await Juego.decir([
-		["Diablo", "Levántate, Cantuña. Tu alma no se me escapa tan fácil."],
-		["", "El diablo te revive. (−25 Alma)"],
-	])
 	Estado.revivir()
+	if Juego.revisar_final():
+		return true
+	await Juego.hablar("comun.revivir")
 	await Juego.fade.aclarar(0.3)
 	Juego.en_cinematica = false
 	return Juego.revisar_final()
@@ -108,12 +109,11 @@ var grid: PackedStringArray = []  ## El mapa (lo usan también las pruebas autom
 
 ## tema: {"arriba": Texture2D, "frente": Texture2D, "nicho": Texture2D (variante de frente),
 ##        "piso": Texture2D, "piso2": Texture2D (variante), "columna": Texture2D}
-func construir_mapa(filas: PackedStringArray, color_pared: Color, color_piso: Color, color_columna := Color(0.5, 0.47, 0.42), tema := {}) -> Dictionary:
+func construir_mapa(filas: PackedStringArray, color_pared: Color, _color_piso: Color, color_columna := Color(0.5, 0.47, 0.42), tema := {}) -> Dictionary:
 	grid = filas
 	var marcas := {}
 	var suelo := Suelo.new()
 	suelo.filas = filas
-	suelo.color = color_piso
 	suelo.textura = tema.get("piso")
 	suelo.textura2 = tema.get("piso2")
 	suelo.z_index = -10
@@ -218,7 +218,6 @@ class Vela extends PointLight2D:
 
 class Suelo extends Node2D:
 	var filas: PackedStringArray
-	var color := Color(0.2, 0.2, 0.22)
 	var textura: Texture2D
 	var textura2: Texture2D
 
@@ -226,10 +225,46 @@ class Suelo extends Node2D:
 		for y in filas.size():
 			for x in filas[y].length():
 				var r := Rect2(x * 16, y * 16, 16, 16)
-				if textura:
-					var t := textura2 if textura2 and (x * 13 + y * 7) % 11 == 0 else textura
-					draw_texture_rect(t, r, false)
-					continue
-				var v := 0.04 * float((x * 7 + y * 13) % 5) / 4.0
-				draw_rect(r, color.lightened(v))
-				draw_rect(r, color.darkened(0.25), false, 1.0)
+				var tile := textura2 if textura2 and (x * 13 + y * 7) % 11 == 0 else textura
+				if tile:
+					draw_texture_rect(tile, r, false)
+
+
+func crear_interaccion(pos: Vector2, aviso: String, accion: Callable, radio := 14.0) -> Area2D:
+	var zona := preload("res://scripts/objetos/interactuable.gd").new()
+	zona.radio = radio
+	zona.aviso = aviso
+	zona.interactuado.connect(func(_id): accion.call())
+	add_child(zona)
+	zona.global_position = pos
+	return zona
+
+
+func enemigo_mapa(id: String, pos: Vector2, perfil: PerfilEnemigo, ruta: PackedVector2Array) -> EnemigoMapa:
+	var enemigo := preload("res://escenas/enemigo_mapa.tscn").instantiate() as EnemigoMapa
+	enemigo.name = id
+	enemigo.position = pos
+	enemigo.perfil = perfil
+	enemigo.ruta = ruta
+	return enemigo
+
+
+func agregar_alma(id: String, pos: Vector2, ruta: PackedVector2Array) -> EnemigoMapa:
+	var alma := enemigo_mapa(id, pos, preload("res://resources/combate/alma.tres"), ruta)
+	alma.vision_dirigida = true
+	alma.seguir_objetivo = false
+	alma.velocidad = 26
+	add_child(alma)
+	var hablar := crear_interaccion(alma.global_position, "Hablar", _hablar_alma.bind(alma))
+	hablar.reparent(alma)
+	return alma
+
+
+func _hablar_alma(alma: EnemigoMapa) -> void:
+	if not is_instance_valid(alma) or alma.is_queued_for_deletion():
+		return
+	if await Juego.elegir("almas.compassion") == 0:
+		await Juego.hablar("almas.paz")
+		alma.derrotar()
+	else:
+		alma.alerta = true

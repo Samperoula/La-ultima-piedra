@@ -15,8 +15,8 @@ var cara := TextureRect.new()  ## Retrato (cabeza del sprite del personaje, ampl
 
 ## Retratos: personaje → [sprite, región de la cabeza]. Arte puede poner aquí retratos dibujados.
 const RETRATOS := {
-	"Cantuña": [preload("res://resources/cantuna.png"), Rect2(0, 0, 16, 16)],
-	"Fraile": [preload("res://resources/personajes/fraile.png"), Rect2(0, 0, 16, 16)],
+	"Cantuña": [preload("res://resources/referencia/dialogo_cantuna.png"), Rect2(4, 4, 68, 63)],
+	"Fraile": [preload("res://resources/referencia/fraile.png"), Rect2(4, 4, 68, 63)],
 	"Hombre elegante": [preload("res://resources/personajes/elegante.png"), Rect2(0, 0, 16, 16)],
 	"Diablo": [preload("res://resources/personajes/elegante.png"), Rect2(0, 0, 16, 16)],
 	"Lucifer": [preload("res://resources/personajes/elegante.png"), Rect2(0, 0, 16, 16)],
@@ -34,6 +34,7 @@ var _activo := false
 var _escribiendo := false
 var _opciones: Array = []
 var _seleccion := 0
+var _rechazo := -1
 
 
 func _ready() -> void:
@@ -101,19 +102,41 @@ func mostrar(lineas: Array) -> void:
 	cerrar()
 
 
-func preguntar(quien: String, contenido: String, opciones: Array) -> int:
+func preguntar(quien: String, contenido: String, opciones: Array, rechazo := -1, limite := 0.0) -> int:
 	await _abrir()
-	await _escribir(quien, contenido)
 	_opciones = opciones
-	_seleccion = 0
+	_seleccion = 0 if rechazo < 0 else clampi(rechazo, 0, opciones.size() - 1)
+	_rechazo = rechazo
 	_dibujar_opciones()
+	var reloj: Timer
+	if limite > 0:
+		_escribir(quien, contenido, true)
+		reloj = Timer.new()
+		reloj.one_shot = true
+		add_child(reloj)
+		reloj.timeout.connect(_rechazar)
+		reloj.start(limite)
+	else:
+		await _escribir(quien, contenido)
 	indicador.visible = false
 	await avanzar
+	if is_instance_valid(reloj):
+		reloj.queue_free()
 	var elegido := _seleccion
 	_opciones = []
 	_dibujar_opciones()
 	cerrar()
 	return elegido
+
+
+func _rechazar() -> void:
+	if _rechazo >= 0:
+		_seleccion = clampi(_rechazo, 0, _opciones.size() - 1)
+	avanzar.emit()
+
+
+func es_del_diablo() -> bool:
+	return visible and nombre.text in ["Diablo", "Lucifer", "Hombre elegante"]
 
 
 func cerrar() -> void:
@@ -129,7 +152,7 @@ func _abrir() -> void:
 	_activo = true
 
 
-func _escribir(quien: String, contenido: String) -> void:
+func _escribir(quien: String, contenido: String, instantaneo := false) -> void:
 	nombre.text = quien
 	var color: Color = Datos.PERSONAJES.get(quien, Datos.PERSONAJES[""])
 	retrato.color = color
@@ -139,7 +162,7 @@ func _escribir(quien: String, contenido: String) -> void:
 		var atlas := AtlasTexture.new()
 		atlas.atlas = RETRATOS[quien][0]
 		atlas.region = RETRATOS[quien][1]
-		cara.texture = atlas
+		cara.texture = Aspecto.textura("retrato_" + quien.to_lower().replace(" ", "_").replace("ñ", "n"), atlas)
 		cara.modulate = Color(1, 0.6, 0.6) if quien in ["Diablo", "Lucifer"] else Color.WHITE
 	inicial.text = quien.substr(0, 1) if quien != "" and not cara.visible else ""
 	var x := 86 if quien != "" else 14
@@ -147,8 +170,10 @@ func _escribir(quien: String, contenido: String) -> void:
 	texto.position.x = x
 	texto.size.x = (526 if quien != "" else 598) - (200 if not _opciones.is_empty() else 0)
 	texto.text = contenido
-	texto.visible_ratio = 0.0
+	texto.visible_ratio = 1.0 if instantaneo else 0.0
 	indicador.visible = false
+	if instantaneo:
+		return
 	_escribiendo = true
 	var duracion := maxf(contenido.length() / VELOCIDAD, 0.05)
 	var t := create_tween()
@@ -171,14 +196,16 @@ func _dibujar_opciones() -> void:
 		hijo.queue_free()
 	for i in _opciones.size():
 		var l := Label.new()
-		l.add_theme_font_size_override("font_size", 12)
+		l.custom_minimum_size.x = 205
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.add_theme_font_size_override("font_size", 11)
 		if i == _seleccion:
 			l.text = "> " + str(_opciones[i])
 			l.add_theme_color_override("font_color", Color(1, 0.85, 0.4))
 		else:
 			l.text = "   " + str(_opciones[i])
 		opciones_caja.add_child(l)
-	opciones_caja.position = Vector2(624 - 10 - 190, 10)
+	opciones_caja.position = Vector2(624 - 12 - 205, 10)
 	if not _opciones.is_empty():
 		texto.size.x = 310
 
@@ -187,12 +214,15 @@ func _process(_delta: float) -> void:
 	if not _activo:
 		return
 	if not _opciones.is_empty() and not _escribiendo:
-		if Input.is_action_just_pressed("arriba"):
+		if Input.is_action_just_pressed("izquierda"):
 			_seleccion = wrapi(_seleccion - 1, 0, _opciones.size())
 			_dibujar_opciones()
-		elif Input.is_action_just_pressed("abajo"):
+		elif Input.is_action_just_pressed("derecha"):
 			_seleccion = wrapi(_seleccion + 1, 0, _opciones.size())
 			_dibujar_opciones()
+	if Input.is_action_just_pressed("defender") and not _opciones.is_empty() and not _escribiendo:
+		_rechazar()
+		return
 	if Input.is_action_just_pressed("aceptar"):
 		if _escribiendo:
 			_escribiendo = false  # mostrar todo el texto de golpe

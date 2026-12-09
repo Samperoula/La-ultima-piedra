@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/niveles/nivel1_taller.gd" id="1_n"]
 [ext_resource type="PackedScene" path="res://escenas/player.tscn" id="2_p"]
-[ext_resource type="Texture2D" path="res://resources/tilefloor.png" id="3_t"]
+[ext_resource type="Texture2D" path="res://resources/referencia/tilefloor.png" id="3_t"]
 [ext_resource type="Script" path="res://scripts/objetos/pared.gd" id="4_w"]
 [ext_resource type="Script" path="res://scripts/objetos/interactuable.gd" id="5_i"]
 [ext_resource type="Script" path="res://scripts/objetos/figura.gd" id="6_f"]
@@ -133,7 +133,7 @@ lineas = PackedStringArray("Cantuña: No hay tiempo para dormir.")
 position = Vector2(196, 130)
 script = ExtResource("6_f")
 textura = ExtResource("20_tx")
-color_cuerpo = Color(0.45, 0.33, 0.22, 1)
+id_textura = "fraile"
 
 [node name="Hablar" type="Area2D" parent="Fraile"]
 position = Vector2(0, -8)
@@ -145,17 +145,14 @@ radio = 18.0
 position = Vector2(140, 92)
 script = ExtResource("6_f")
 textura = ExtResource("21_tx")
-color_cuerpo = Color(0.08, 0.06, 0.08, 1)
-color_ojos = Color(1, 0.1, 0.05, 1)
-alto = 26.0
-ancho = 12.0
+id_textura = "hombre_elegante"
 
 [node name="Salida" type="Area2D" parent="."]
 position = Vector2(148, 176)
 script = ExtResource("7_d")
 destino = "res://escenas/niveles/nivel2_cantera.tscn"
-requiere_flag = "pacto_firmado"
-mensaje_cerrada = "No puedo irme todavía. Tengo que terminar esos planos."
+requiere_flag = "herramientas_recogidas"
+mensaje_cerrada = "Primero necesito leer la carta, ordenar los planos y recoger las herramientas."
 tamano = Vector2(24, 4)
 
 [node name="Inicio" type="Marker2D" parent="."]

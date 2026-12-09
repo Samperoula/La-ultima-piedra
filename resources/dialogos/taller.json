@@ -1,0 +1,149 @@
+{
+  "taller.despertar.1": {
+    "lineas": [
+      [
+        "Cantuña",
+        "Achachay… (¡qué frío!) Me quedé dormido sobre los planos otra vez."
+      ],
+      [
+        "",
+        "Muévete con las FLECHAS o WASD. Interactúa con E."
+      ],
+      [
+        "Fraile",
+        "¡Cantuña! Traigo un mensaje del convento."
+      ]
+    ]
+  },
+  "taller.on_fraile.1": {
+    "lineas": [
+      [
+        "Fraile",
+        "Los padres franciscanos te recuerdan el trato."
+      ],
+      [
+        "Fraile",
+        "Mañana al amanecer vence el plazo. Si el atrio no está terminado… irás a la cárcel."
+      ],
+      [
+        "Cantuña",
+        "¿Mañana, taita? ¡Pero si faltan cientos de piedras… rumikuna!"
+      ],
+      [
+        "Fraile",
+        "Que Dios te acompañe, hijo."
+      ]
+    ]
+  },
+  "taller.on_mesa.1": {
+    "lineas": [
+      [
+        "Cantuña",
+        "Toda piedra… ¿y si falta una?"
+      ]
+    ]
+  },
+  "taller.on_mesa.2": {
+    "lineas": [
+      [
+        "Cantuña",
+        "Los planos del atrio… están hechos pedazos. Alguien está en la puerta."
+      ]
+    ]
+  },
+  "taller.on_mesa.3": {
+    "lineas": [
+      [
+        "Cantuña",
+        "Ya están en orden… Faltan cientos de piedras. Es imposible."
+      ]
+    ]
+  },
+  "taller.pacto.1": {
+    "lineas": [
+      [
+        "Cantuña",
+        "¿Pitak kanki? (¿Quién eres?)"
+      ],
+      [
+        "Hombre elegante",
+        "Imposible para ti, Cantuña. No para mí."
+      ],
+      [
+        "Hombre elegante",
+        "Mis obreros terminarán el atrio antes del primer rayo del sol."
+      ],
+      [
+        "Hombre elegante",
+        "Solo te pido una cosa a cambio… tu alma."
+      ]
+    ]
+  },
+  "taller.pacto.2": {
+    "quien": "Hombre elegante",
+    "texto": "Firma aquí. Toda piedra estará en su lugar.",
+    "rechazo": 1,
+    "opciones": [
+      {
+        "texto": "Firmar",
+        "valor": 0
+      },
+      {
+        "texto": "Negarme",
+        "valor": 1
+      }
+    ]
+  },
+  "taller.pacto.3": {
+    "lineas": [
+      [
+        "Cantuña",
+        "No… tiene que haber otra forma."
+      ],
+      [
+        "Hombre elegante",
+        "¿La cárcel, entonces? Piénsalo bien."
+      ]
+    ]
+  },
+  "taller.pacto.4": {
+    "lineas": [
+      [
+        "Hombre elegante",
+        "TODA piedra estará en su lugar. Te lo prometo."
+      ],
+      [
+        "",
+        "El hombre desaparece. En el suelo quedan un farol, un rosario y un frasco de agua bendita."
+      ],
+      [
+        "",
+        "Recoge las tres herramientas antes de salir."
+      ]
+    ]
+  },
+  "taller.pacto.5": {
+    "lineas": [
+      [
+        "Cantuña",
+        "Ñuka shunku… (mi corazón) no deja de latir."
+      ],
+      [
+        "Cantuña",
+        "“Toda piedra”… ¿y si falta una?"
+      ],
+      [
+        "Cantuña",
+        "Si escondo una sola piedra antes del amanecer, el pacto no se cumple."
+      ],
+      [
+        "Cantuña",
+        "Tengo que bajar a la cantera, bajo los cimientos de la iglesia."
+      ],
+      [
+        "",
+        "Recoge las herramientas y sal por la puerta de abajo."
+      ]
+    ]
+  }
+}

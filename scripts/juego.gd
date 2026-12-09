@@ -1,6 +1,6 @@
 extends Node
 ## Controla el flujo del juego dentro de la pantalla del televisor:
-## cambiar de escena (con fundido), entrar/salir de batallas, diálogos y finales.
+## cambiar de nivel, mostrar diálogos y resolver finales.
 ##
 ## Importante: el juego corre dentro de un SubViewport (la pantalla de la TV),
 ## por eso NO usamos get_tree().change_scene_to_file(); eso cambiaría la TV entera.
@@ -20,12 +20,12 @@ var en_cinematica := false  ## Ponlo en true durante escenas guionizadas largas
 func jugador_puede_moverse() -> bool:
 	return not (bloqueado or en_cinematica or en_transicion)
 
-# Datos para volver del combate al mapa
-var mapa_retorno := ""
-var posicion_retorno = null   ## Vector2 o null
-var enemigo_actual := ""      ## id en Datos.ENEMIGOS
-var enemigo_nodo := ""        ## id único del enemigo del mapa (para no repetirlo)
 var final_tipo := ""
+var impacto_pendiente := 0.0
+
+
+func mundo_en_pausa() -> bool:
+	return impacto_pendiente > 0.0 or en_transicion or en_cinematica or (is_instance_valid(dialogo) and dialogo.es_del_diablo())
 
 
 func registrar(p_contenedor: Node, p_hud: CanvasLayer, p_dialogo: CanvasLayer, p_fade: CanvasLayer) -> void:
@@ -36,9 +36,10 @@ func registrar(p_contenedor: Node, p_hud: CanvasLayer, p_dialogo: CanvasLayer, p
 
 
 func nueva_partida() -> void:
+	if en_transicion or bloqueado or en_cinematica:
+		return
 	Estado.reiniciar()
-	mapa_retorno = ""
-	posicion_retorno = null
+	en_cinematica = false
 	bloqueado = false
 	dialogo.cerrar()
 	cambiar_escena(Datos.ESCENA_INTRO)
@@ -47,6 +48,10 @@ func nueva_partida() -> void:
 func cambiar_escena(ruta: String, con_fundido := true) -> void:
 	if en_transicion:
 		return
+	var recurso := load(ruta) as PackedScene
+	if not recurso:
+		push_error("No se pudo cargar la escena " + ruta)
+		return
 	en_transicion = true
 	bloqueado = true
 	if con_fundido:
@@ -54,9 +59,10 @@ func cambiar_escena(ruta: String, con_fundido := true) -> void:
 	for hijo in contenedor.get_children():
 		hijo.queue_free()
 	await get_tree().process_frame
-	var escena: Node = load(ruta).instantiate()
+	var escena := recurso.instantiate()
 	escena_actual = ruta
 	hud.visible = escena.get("muestra_hud") == true
+	hud.actualizar()
 	contenedor.add_child(escena)
 	bloqueado = false
 	en_transicion = false
@@ -64,31 +70,11 @@ func cambiar_escena(ruta: String, con_fundido := true) -> void:
 		await fade.aclarar()
 
 
-# ---------- Batallas ----------
-
-func iniciar_batalla(id_enemigo: String, id_nodo: String, posicion_jugador: Vector2) -> void:
-	if en_transicion or bloqueado:
-		return
-	enemigo_actual = id_enemigo
-	enemigo_nodo = id_nodo
-	mapa_retorno = escena_actual
-	posicion_retorno = posicion_jugador
-	bloqueado = true
-	Sonido.tocar("descubierto")
-	await fade.destello(Color(0.7, 0, 0))
-	bloqueado = false
-	cambiar_escena(Datos.ESCENA_BATALLA)
-
-
-## Llamado por la batalla al terminar. resultado: "victoria" | "revive"
-func terminar_batalla(resultado: String) -> void:
-	if resultado == "victoria":
-		Estado.enemigos_derrotados.append(enemigo_nodo)
-	else:
-		posicion_retorno = null  # vuelve al inicio (punto de control) del nivel
-	if revisar_final():
-		return
-	cambiar_escena(mapa_retorno)
+func linea_libre(origen: Vector2, destino: Vector2, jugador: CollisionObject2D) -> bool:
+	if origen.is_equal_approx(destino):
+		return true
+	var consulta := PhysicsRayQueryParameters2D.create(origen, destino, 1, [jugador.get_rid()])
+	return jugador.get_world_2d().direct_space_state.intersect_ray(consulta).is_empty()
 
 
 # ---------- Finales ----------
@@ -103,6 +89,7 @@ func revisar_final() -> bool:
 
 
 func ir_a_final(tipo: String) -> void:
+	en_cinematica = false
 	final_tipo = tipo
 	dialogo.cerrar()
 	cambiar_escena(Datos.ESCENA_FINAL)
@@ -118,9 +105,9 @@ func decir(lineas: Array) -> void:
 
 
 ## var i = await Juego.preguntar("Diablo", "¿Aceptas?", ["Sí", "No"])
-func preguntar(quien: String, texto: String, opciones: Array) -> int:
+func preguntar(quien: String, texto: String, opciones: Array, rechazo := -1, limite := 0.0) -> int:
 	bloqueado = true
-	var r: int = await dialogo.preguntar(quien, texto, opciones)
+	var r: int = await dialogo.preguntar(quien, texto, opciones, rechazo, limite)
 	await _soltar()
 	return r
 
@@ -136,6 +123,7 @@ func _soltar() -> void:
 var _tiempo_negro := 0.0
 
 func _process(delta: float) -> void:
+	impacto_pendiente = maxf(0.0, impacto_pendiente - delta)
 	if fade == null:
 		return
 	var oscuro: bool = fade.rect.modulate.a > 0.9
@@ -146,3 +134,52 @@ func _process(delta: float) -> void:
 			fade.aclarar(0.3)
 	else:
 		_tiempo_negro = 0.0
+
+
+const CATALOGOS := ["comun", "taller", "cantera", "criptas", "atrio"]
+var _conversaciones: Dictionary = {}
+
+
+func _ready() -> void:
+	for nombre in CATALOGOS:
+		var ruta := "res://resources/dialogos/%s.json" % nombre
+		var entradas: Variant = JSON.parse_string(FileAccess.get_file_as_string(ruta))
+		if entradas is Dictionary:
+			_conversaciones.merge(entradas)
+		else:
+			push_error("Catálogo de diálogos inválido: " + ruta)
+
+
+func hablar(id: String) -> void:
+	await _recorrer_dialogo(id)
+
+
+func elegir(id: String, limite := 0.0) -> int:
+	return await _recorrer_dialogo(id, limite)
+
+
+func _recorrer_dialogo(id: String, limite := 0.0) -> int:
+	var visitados := {}
+	var respuesta := -1
+	while not id.is_empty():
+		if visitados.has(id) or not _conversaciones.has(id):
+			push_error("Diálogo inexistente o circular: " + id)
+			return respuesta
+		visitados[id] = true
+		var entrada: Dictionary = _conversaciones[id]
+		var lineas: Array = entrada.get("lineas", [])
+		if not lineas.is_empty():
+			await decir(lineas)
+		var opciones: Array = entrada.get("opciones", [])
+		var siguiente: String = entrada.get("siguiente", "")
+		if not opciones.is_empty():
+			var opciones_texto: Array = opciones.map(func(opcion): return opcion["texto"])
+			var rechazo: int = entrada.get("rechazo", -1)
+			var seleccion := await preguntar(entrada["quien"], entrada["texto"], opciones_texto, rechazo, limite)
+			var opcion: Dictionary = opciones[clampi(seleccion, 0, opciones.size() - 1)]
+			if respuesta == -1:
+				respuesta = int(opcion["valor"])
+			siguiente = opcion.get("siguiente", siguiente)
+		id = siguiente
+		limite = 0.0
+	return respuesta

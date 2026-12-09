@@ -1,13 +1,18 @@
 extends "res://scripts/nivel.gd"
 ## Nivel 2 · La cantera subterránea (medianoche) · Parte A (bajar a la cantera).
-## Demonios cargadores (batalla), decisión del obrero, altar 1 y oferta 1 del diablo.
+## Demonios cargadores en el mapa, decisión del obrero, altar 1 y oferta 1 del diablo.
 ## Parte B: el jefe El Capataz (arena a la derecha) custodia la piedra marcada.
 
 
+@onready var capataz: EnemigoMapa = $Capataz
+var _cuerdas: Array[Area2D] = []
+var _piedras := 0
+
+
 func iniciar() -> void:
-	aplicar_tema($Paredes, preload("res://resources/arte/cantera_pared_arriba.png"), preload("res://resources/arte/cantera_pared.png"))
-	aplicar_tema($Obstaculos, preload("res://resources/arte/cantera_pared_arriba.png"), preload("res://resources/arte/cantera_pared.png"))
-	$Piso.texture = preload("res://resources/arte/cantera_piso.png")
+	aplicar_tema($Paredes, Aspecto.textura("cantera_pared_arriba", preload("res://resources/arte/cantera_pared_arriba.png")), Aspecto.textura("cantera_pared", preload("res://resources/arte/cantera_pared.png")))
+	aplicar_tema($Obstaculos, Aspecto.textura("cantera_pared_arriba", preload("res://resources/arte/cantera_pared_arriba.png")), Aspecto.textura("cantera_pared", preload("res://resources/arte/cantera_pared.png")))
+	$Piso.texture = Aspecto.textura("cantera_piso", preload("res://resources/arte/cantera_piso.png"))
 	$Piso.self_modulate = Color.WHITE
 	for p in [Vector2(120, 150), Vector2(410, 152), Vector2(600, 150), Vector2(700, 150)]:
 		decorar("calaveras", p)
@@ -18,11 +23,12 @@ func iniciar() -> void:
 	if not Estado.flag("oferta1_resuelta"):
 		crear_zona(Rect2(560, 40, 16, 130), _oferta_diablo)
 	if Estado.flag("piedra_marcada"):
-		$Capataz.queue_free()
+		capataz.queue_free()
 		$Piedras.queue_free()
 	else:
+		_preparar_arena()
 		crear_zona(Rect2(648, 40, 12, 130), _arena_capataz)
-	if not volviendo_de_batalla and not Estado.flag("cantera_intro"):
+	if not Estado.flag("cantera_intro"):
 		Estado.poner_flag("cantera_intro")
 		_entrada()
 
@@ -30,39 +36,28 @@ func iniciar() -> void:
 func _entrada() -> void:
 	Juego.en_cinematica = true
 	await get_tree().create_timer(0.5).timeout
-	await Juego.decir([
-		["", "Medianoche. La cantera bajo los cimientos de San Francisco."],
-		["Cantuña", "Supaykuna… (demonios) cargando rumikuna. Que no me vean."],
-		["", "Cuidado: aquí abajo hay muchos demonios y almas que vagan. Esquívalos."],
-	])
+	await Juego.hablar("cantera.entrada.1")
 	Juego.en_cinematica = false
 
 
 func _on_obrero(_id: String) -> void:
 	if Estado.flag("obrero_resuelto"):
 		if Estado.flag("obrero_ayudado"):
-			await Juego.decir([["Obrero", "Recuerda: el de la capa negra le teme a su propia palabra."]])
+			await Juego.hablar("cantera.on_obrero.1")
 		return
-	await Juego.decir([["Obrero", "¡Yanapaway, wawki! (¡Ayúdame, hermano!) Una piedra me aplastó la pierna…"]])
-	var r := await Juego.preguntar("Cantuña", "¿Qué hago?", ["Ayudarlo", "Ignorarlo", "Pedirle al diablo (−10 Alma)"])
+	await Juego.hablar("cantera.on_obrero.2")
+	var r := await Juego.elegir("cantera.on_obrero.3")
 	match r:
 		0:
-			await Juego.decir([
-				["", "Empujas la piedra con todas tus fuerzas. El obrero queda libre."],
-				["Obrero", "Yupaychani, wawki. (Gracias, hermano.) Escucha: el de la capa negra le teme a su propia palabra."],
-				["", "Pista guardada en el Contrato."],
-			])
+			await Juego.hablar("cantera.on_obrero.4")
 			Estado.poner_flag("obrero_ayudado")
 			Estado.clausulas.append(Datos.PISTA_OBRERO)
 		1:
-			await Juego.decir([["Cantuña", "Lo siento. No tengo tiempo."]])
+			await Juego.hablar("cantera.on_obrero.5")
 		2:
 			Estado.alma -= 10
 			Estado.poner_flag("obrero_diablo")
-			await Juego.decir([
-				["Diablo", "Un favor pequeño… pero favor al fin."],
-				["", "La piedra se levanta sola. El obrero huye sin mirarte. (−10 Alma)"],
-			])
+			await Juego.hablar("cantera.on_obrero.6")
 			if Juego.revisar_final():
 				return
 	Estado.poner_flag("obrero_resuelto")
@@ -77,21 +72,18 @@ func _liberar_obrero_visual() -> void:
 
 func _oferta_diablo() -> void:
 	Juego.en_cinematica = true
-	await Juego.decir([
-		["Diablo", "Cantuña… más adelante te espera mi Capataz."],
-		["Diablo", "Es grande. Es cruel. Y no le gustan los ladrones."],
-	])
-	var r := await Juego.preguntar("Diablo", "Puedo ordenarle que se aparte. ¿Quieres?", ["Rechazar", "Aceptar (−20 Alma, +20 Sospecha)"])
+	await Juego.hablar("cantera.oferta_diablo.1")
+	var r := await Juego.elegir("cantera.oferta_diablo.2")
 	Estado.poner_flag("oferta1_resuelta")
 	if r == 1:
-		Estado.alma -= 20
+		Estado.alma -= 30
 		Estado.sospecha += 20
 		Estado.poner_flag("capataz_saltado")
-		await Juego.decir([["Diablo", "Hecho. Aunque me pregunto… ¿para qué quieres pasar tan rápido?"]])
+		await Juego.hablar("cantera.oferta_diablo.3")
 		if Juego.revisar_final():
 			return
 	else:
-		await Juego.decir([["Cantuña", "Me las arreglaré solo."]])
+		await Juego.hablar("cantera.oferta_diablo.4")
 	Juego.en_cinematica = false
 
 
@@ -99,32 +91,23 @@ func _arena_capataz() -> void:
 	guardar_checkpoint(Vector2(600, 80))
 	Juego.en_cinematica = true
 	if Estado.flag("capataz_saltado"):
-		await Juego.decir([
-			["Capataz", "Grrr… El amo dice que te deje pasar."],
-			["", "El Capataz se aparta gruñendo. Corta la cuerda y la piedra marcada cae a tus pies."],
-			["", "Cantuña recoge la piedra marcada."],
-		])
-		Estado.poner_flag("piedra_marcada")
-		var t := create_tween()
-		t.tween_property($Capataz, "modulate:a", 0.0, 0.8)
-		$Piedras.queue_free()
+		await Juego.hablar("cantera.arena_capataz.1")
 		Juego.en_cinematica = false
+		capataz.derrotar()
 		return
 	Sonido.tocar("descubierto")
-	await Juego.decir([
-		["Capataz", "¡¿Un humano en la cantera del amo?!"],
-		["Capataz", "La piedra marcada no sale de aquí. ¡A trabajar o a morir!"],
-		["", "Pista: el Capataz es casi inmune a la oración. Aturde con el FAROL cuando camine bajo una piedra colgante y luego CORTA LA CUERDA."],
-	])
+	await Juego.hablar("cantera.arena_capataz.2")
 	Juego.en_cinematica = false
-	Juego.iniciar_batalla("capataz", Juego.escena_actual + ":capataz", jugador.global_position)
+	Sonido.ambiente("batalla")
+	capataz.congelado = false
+	capataz.alerta = true
 
 
 ## Más demonios, almas y rocas en el camino (dificultad de la cantera).
 func _mas_peligros() -> void:
 	var Pared := preload("res://scripts/objetos/pared.gd")
-	var arriba := preload("res://resources/arte/cantera_pared_arriba.png")
-	var frente := preload("res://resources/arte/cantera_pared.png")
+	var arriba := Aspecto.textura("cantera_pared_arriba", preload("res://resources/arte/cantera_pared_arriba.png"))
+	var frente := Aspecto.textura("cantera_pared", preload("res://resources/arte/cantera_pared.png"))
 	for r in [Rect2(110, 40, 16, 30), Rect2(250, 128, 20, 40), Rect2(350, 40, 16, 32), Rect2(420, 122, 24, 46), Rect2(560, 40, 14, 26)]:
 		var roca := Pared.new()
 		roca.position = r.position
@@ -133,30 +116,79 @@ func _mas_peligros() -> void:
 		roca.textura_arriba = arriba
 		roca.textura_frente = frente
 		$Obstaculos.add_child(roca)
-	var Enemigo := preload("res://scripts/objetos/enemigo_mapa.gd")
-	for e in [
-		["Cargador3", Vector2(84, 60), Vector2(0, 96), 42.0],
-		["Cargador4", Vector2(388, 96), Vector2(0, 64), 50.0],
-		["Cargador5", Vector2(560, 142), Vector2(64, 0), 55.0],
-		["Cargador6", Vector2(470, 60), Vector2(60, 0), 45.0],
+	var perfil := preload("res://resources/combate/cargador.tres")
+	for datos in [
+		["Cargador3", Vector2(84, 60), Vector2(0, 96), 31.0],
+		["Cargador4", Vector2(388, 96), Vector2(0, 64), 34.0],
+		["Cargador5", Vector2(560, 142), Vector2(64, 0), 36.0],
 	]:
-		var en := Enemigo.new()
-		en.name = e[0]
-		en.position = e[1]
-		en.recorrido = e[2]
-		en.velocidad = e[3]
+		var en := enemigo_mapa(datos[0], datos[1], perfil, PackedVector2Array([Vector2.ZERO, datos[2]]))
+		en.velocidad = datos[3]
+		en.invisible = true
+		en.primer_aviso_lento = datos[0] == "Cargador3"
 		add_child(en)
-	var Vigia := preload("res://scripts/objetos/vigia.gd")
-	for a in [["alma_c1", Vector2(240, 100), [Vector2.ZERO, Vector2(56, 0)]], ["alma_c2", Vector2(612, 70), [Vector2.ZERO, Vector2(0, 80)]]]:
-		var clave: String = Juego.escena_actual + ":" + a[0]
-		if clave in Estado.enemigos_derrotados:
-			continue
-		var v := Vigia.new()
-		v.name = a[0]
-		v.position = a[1]
-		v.puntos = PackedVector2Array(a[2])
-		v.alcance = 52
-		v.angulo = 60
-		v.velocidad = 30
-		v.detectado.connect(func(_v): Juego.iniciar_batalla("alma", clave, jugador.global_position))
-		add_child(v)
+
+
+func _preparar_arena() -> void:
+	capataz.vencido.connect(_dejar_piedra_marcada)
+	for marca in $Piedras.get_children():
+		var suelo := Aspecto.sprite("marca_piedra", Aspecto.textura("cantera_piso", preload("res://resources/arte/cantera_piso.png")))
+		suelo.modulate = Color(1.0, 0.72, 0.45)
+		marca.add_child(suelo)
+		var roca := Aspecto.sprite("piedra_colgante", Aspecto.textura("cantera_pared_arriba", preload("res://resources/arte/cantera_pared_arriba.png")))
+		roca.position.y = -24
+		marca.add_child(roca)
+		var hilo := Aspecto.sprite("cuerda")
+		hilo.position.y = -34
+		marca.add_child(hilo)
+		var cuerda := crear_interaccion(marca.global_position, "Cortar cuerda", _cortar_cuerda.bind(marca, roca, hilo), 12)
+		cuerda.activo = false
+		_cuerdas.append(cuerda)
+
+
+func _process(_delta: float) -> void:
+	if not is_instance_valid(capataz) or capataz.congelado:
+		return
+	for cuerda in _cuerdas:
+		if is_instance_valid(cuerda):
+			cuerda.activo = capataz.fase == EnemigoMapa.Fase.ATURDIDO and capataz.global_position.distance_to(cuerda.global_position) <= 19.0
+
+
+func _cortar_cuerda(marca: Marker2D, roca: Sprite2D, hilo: Sprite2D) -> void:
+	if not is_instance_valid(capataz) or capataz.fase != EnemigoMapa.Fase.ATURDIDO or capataz.global_position.distance_to(marca.global_position) > 19.0:
+		jugador.recibir_dano(20)
+		return
+	var indice := marca.get_index()
+	var cuerda := _cuerdas[indice]
+	_cuerdas[indice] = null
+	cuerda.queue_free()
+	roca.create_tween().tween_property(roca, "position:y", 0.0, 0.14)
+	hilo.hide()
+	Sonido.tocar("piedra")
+	_piedras += 1
+	capataz.etapa = _piedras
+	Juego.hud.avisar("%d / 3 piedras" % _piedras)
+	if _piedras == 3:
+		capataz.derrotar()
+	else:
+		capataz.interrumpir()
+
+
+func _dejar_piedra_marcada() -> void:
+	Sonido.ambiente(ambiente)
+	for cuerda in _cuerdas:
+		if is_instance_valid(cuerda):
+			cuerda.queue_free()
+	_cuerdas.clear()
+	var piedra := crear_interaccion(Vector2(770, 78), "Recoger piedra marcada", _recoger_piedra)
+	piedra.add_child(Aspecto.sprite("piedra_marcada", Aspecto.textura("cantera_pared_arriba", preload("res://resources/arte/cantera_pared_arriba.png"))))
+	piedra.interactuado.connect(func(_id): piedra.queue_free())
+
+
+func _recoger_piedra() -> void:
+	if Estado.flag("piedra_marcada"):
+		return
+	Estado.poner_flag("piedra_marcada")
+	Estado.sospecha += 10
+	if not Juego.revisar_final():
+		await Juego.hablar("cantera.piedra_recogida")
