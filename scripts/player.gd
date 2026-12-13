@@ -4,6 +4,12 @@ const FACTOR_SIGILO := 0.4
 const RUIDO_MINIMO := 45.0
 
 @export var max_speed: float = 100.0
+var _frenos := 0   ## Cuántos adornos del suelo pisa ahora (escenario.gd): caminar sobre ellos es más lento
+
+
+## Lo llaman las zonas de los adornos del suelo (calaveras, instrumentos…).
+func frenar(cambio: int) -> void:
+	_frenos = maxi(_frenos + cambio, 0)
 @export var acceleration: float = 1500.0
 @export var friction: float = 4000.0
 
@@ -57,6 +63,8 @@ func _physics_process(delta: float) -> void:
 	if direction != Vector2.ZERO:
 		update_facing_direction(direction)
 		var speed := max_speed * (FACTOR_SIGILO if Input.is_action_pressed("sigilo") else 1.0)
+		if _frenos > 0:
+			speed *= 0.6
 		velocity = velocity.move_toward(direction * speed, acceleration * delta)
 	else:
 		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)

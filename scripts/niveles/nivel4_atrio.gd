@@ -159,7 +159,8 @@ func _enfrentar_diablo() -> void:
 	])
 	guardar_checkpoint(jugador.global_position)
 	# La cámara se aleja para ver el atrio y a Lucifer
-	create_tween().tween_property(jugador.camara, "zoom", Vector2(1.4, 1.4), 1.0)
+	# Se aleja la mitad que antes (de 2× a 1.7× en vez de 1.4×) para ver la arena sin perder detalle
+	create_tween().tween_property(jugador.camara, "zoom", Vector2(1.7, 1.7), 1.0)
 	Juego.en_cinematica = false
 	lucifer.empezar()
 

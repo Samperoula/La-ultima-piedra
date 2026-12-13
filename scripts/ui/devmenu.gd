@@ -1,10 +1,10 @@
 extends CanvasLayer
 ## MENÚ DE DESARROLLO (debug).
-## Se abre con el código:  ↑ ↑ ↓ ↓ ← → ← →  C  H
+## Se abre con el código:  ^ ^ v v < > < >  C  H
 ## (en mando: cruceta + botones B y A). Se cierra con ESC o repitiendo el código.
 ##
 ## - Izquierda: lista para editar valores, saltar a cualquier nivel o final y activar/desactivar decisiones.
-##     ↑ ↓  elegir    ← →  cambiar valor (con SHIFT cambia ×10)    E / Enter  activar
+##     ^ v  elegir    < >  cambiar valor (con SHIFT cambia ×10)    E / Enter  activar
 ## - Derecha: estadísticas en vivo del estado de la partida.
 
 const CODIGO := [KEY_UP, KEY_UP, KEY_DOWN, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_LEFT, KEY_RIGHT, KEY_C, KEY_H]
@@ -64,7 +64,7 @@ func _ready() -> void:
 	_stats = _label(9, Color(0.7, 0.9, 1.0))
 	_fondo.add_child(_stats)
 	_pie = _label(9, Color(0.55, 0.55, 0.5))
-	_pie.text = "↑↓ elegir · ←→ cambiar (SHIFT ×10) · E activar · ESC cerrar"
+	_pie.text = "^v elegir · <> cambiar (SHIFT ×10) · E activar · ESC cerrar"
 	_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_fondo.add_child(_pie)
 	_construir_filas()
@@ -100,10 +100,10 @@ func _construir_filas() -> void:
 		{"tipo": "accion", "texto": "I · Taller (inicio)", "f": _ir.bind("taller")},
 		{"tipo": "accion", "texto": "I · Taller (después del pacto)", "f": _ir.bind("taller_pacto")},
 		{"tipo": "accion", "texto": "II · Cantera", "f": _ir.bind("cantera")},
-		{"tipo": "accion", "texto": "II · Cantera → pelea del Capataz", "f": _ir.bind("capataz")},
+		{"tipo": "accion", "texto": "II · Cantera > pelea del Capataz", "f": _ir.bind("capataz")},
 		{"tipo": "accion", "texto": "III · Criptas", "f": _ir.bind("criptas")},
 		{"tipo": "accion", "texto": "IV · Atrio", "f": _ir.bind("atrio")},
-		{"tipo": "accion", "texto": "IV · Atrio → pelea final", "f": _ir.bind("diablo")},
+		{"tipo": "accion", "texto": "IV · Atrio > pelea final", "f": _ir.bind("diablo")},
 		{"tipo": "titulo", "texto": "— FINALES —"},
 		{"tipo": "accion", "texto": "Final: Salvación", "f": _final.bind("salvacion")},
 		{"tipo": "accion", "texto": "Final: La verdad oculta", "f": _final.bind("verdad_oculta")},
@@ -348,20 +348,20 @@ func _pintar() -> void:
 	var t := ""
 	for i in range(_desde, mini(_desde + FILAS_VISIBLES, _filas.size())):
 		var f: Dictionary = _filas[i]
-		var marca := "› " if i == _sel else "  "
+		var marca := "> " if i == _sel else "  "
 		match f.tipo:
 			"titulo":
 				t += f.texto + "\n"
 			"numero":
-				t += "%s%s:  ◂ %d ▸\n" % [marca, f.texto, Estado.get(f.prop)]
+				t += "%s%s:  < %d >\n" % [marca, f.texto, Estado.get(f.prop)]
 			"toggle":
 				t += "%s[%s] %s\n" % [marca, "x" if f.get.call() else " ", f.texto]
 			"accion":
 				t += "%s%s\n" % [marca, f.texto]
 	if _desde > 0:
-		t = "  ▴\n" + t
+		t = "  ^\n" + t
 	if _desde + FILAS_VISIBLES < _filas.size():
-		t += "  ▾"
+		t += "  v"
 	_lista.text = t
 	_pintar_stats()
 

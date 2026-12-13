@@ -7,10 +7,19 @@ extends Node2D
 @onready var gorra: Sprite2D = $Gorra
 
 
-func reproducir() -> void:
+## Deja a Cantuña dormido en la cama (primer fotograma) desde el primer cuadro del nivel,
+## para que no aparezca de la nada cuando empieza la animación.
+func mostrar_durmiendo() -> void:
 	cama.hide()
 	gorra.show()
 	durmiendo.show()
+	durmiendo.animation = &"dormir"
+	durmiendo.frame = 0
+	durmiendo.stop()
+
+
+func reproducir() -> void:
+	mostrar_durmiendo()
 	durmiendo.play(&"dormir")
 	await durmiendo.animation_finished
 	durmiendo.play(&"despertar")

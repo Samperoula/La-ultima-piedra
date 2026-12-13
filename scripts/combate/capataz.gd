@@ -153,7 +153,7 @@ func _piedra_cercana(pos: Vector2, radio: float) -> int:
 	return -1
 
 
-## Cantuña presiona E junto a una sombra → corta la cuerda.
+## Cantuña presiona E junto a una sombra > corta la cuerda.
 func _revisar_corte() -> void:
 	if not Juego.jugador_puede_moverse():
 		return

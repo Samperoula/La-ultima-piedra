@@ -1,7 +1,7 @@
 extends "res://scripts/nivel.gd"
 ## Nivel 3 · Las criptas (3 a. m.) · sigilo.
 ## Cruzar el laberinto sin ser visto y esconder la piedra marcada detrás de una calavera.
-## - Almas en pena (cono de visión) → si te ven, te persiguen: cálmalas con luz o huye (alma_hostil.gd).
+## - Almas en pena (cono de visión) > si te ven, te persiguen: cálmalas con luz o huye (alma_hostil.gd).
 ## - El Escribano oye los pasos: pasar con Shift (sigilo). Si te oye, el diablo te revive (−25 Alma).
 ## - 3 páginas del contrato (cláusulas para la pelea final).
 ## - Fraile falso (decisión) y oferta 2 del diablo.

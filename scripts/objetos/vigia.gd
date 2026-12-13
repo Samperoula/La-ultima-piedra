@@ -33,6 +33,8 @@ var _cuadro := randi() % 2
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
+	if estilo == "diablo":
+		Escenario.oclusor_de_pies(self, 12.0, 0.0)
 	_inicio = position
 	if puntos.size() > 1:
 		mirando = (puntos[1] - puntos[0]).normalized()

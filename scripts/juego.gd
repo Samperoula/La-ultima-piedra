@@ -9,7 +9,7 @@ var dialogo: CanvasLayer
 var fade: CanvasLayer
 var ambiente: CanvasLayer   ## Viñeta, títulos de capítulo y sustos (ui/ambiente.gd)
 var pausa: CanvasLayer      ## Menú de pausa con controles (ui/pausa.gd)
-var devmenu: CanvasLayer    ## Menú de desarrollo: código Konami ↑↑↓↓←→←→ C H (ui/devmenu.gd)
+var devmenu: CanvasLayer    ## Menú de desarrollo: código Konami ^^vv<><> C H (ui/devmenu.gd)
 var escena_actual := ""
 var final_tipo := ""
 var bloqueado := false

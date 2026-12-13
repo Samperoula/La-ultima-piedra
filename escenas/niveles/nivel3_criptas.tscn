@@ -9,7 +9,7 @@
 [ext_resource type="Texture2D" path="res://resources/Export/Nivel2-3/cruzmadera.png" id="Cruz"]
 [ext_resource type="Script" path="res://scripts/objetos/luz_vela.gd" id="Titilar"]
 [ext_resource type="Texture2D" path="res://resources/arte/retablo.png" id="Retablo"]
-[ext_resource type="Texture2D" path="res://resources/Export/Nivel2-3/pila de calaveras.png" id="Calaveras"]
+[ext_resource type="Texture2D" path="res://resources/Export/Nivel2-3/pila de calaveras amarilla.png" id="Calaveras"]
 [ext_resource type="Texture2D" path="res://resources/Export/Nivel2-3/calavera.amarilla.png" id="Calavera"]
 [ext_resource type="Texture2D" path="res://resources/letter.png" id="Carta"]
 [ext_resource type="SpriteFrames" path="res://resources/animaciones/fraile_taller.tres" id="Fraile"]

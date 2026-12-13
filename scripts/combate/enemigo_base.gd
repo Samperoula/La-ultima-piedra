@@ -22,6 +22,7 @@ var _mostrar_barra := 0.0
 
 func _ready() -> void:
 	add_to_group("enemigos")
+	Escenario.oclusor_de_pies(self, 10.0, 6.0)  # tapa la luz del farol
 	collision_layer = 4   # capa propia: Cantuña los atraviesa (el daño viene de los ataques)
 	collision_mask = 1    # chocan con las paredes
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING

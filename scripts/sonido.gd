@@ -166,9 +166,9 @@ func _generar(nombre: String) -> AudioStreamWAV:
 		"susurro":
 			d = _ruido(1.2, 0.35, 0.05, true)
 		"oracion":
-			d = _oracion_susurrada(0.8)
+			return _a_wav(_oracion_susurrada(1.15), false, ALTA)
 		"rodar":
-			d = _whoosh(0.3)
+			return _a_wav(_rafaga(0.55), false, ALTA)
 		"victoria":
 			d = _tono(392.0, 0.25, 0.3, "cuadrada", 4.0)
 			_mezclar(d, _desfasar(_tono(523.0, 0.25, 0.3, "cuadrada", 4.0), 0.15))
@@ -216,14 +216,14 @@ func _generar(nombre: String) -> AudioStreamWAV:
 	return _a_wav(d, bucle)
 
 
-func _a_wav(d: PackedFloat32Array, bucle: bool) -> AudioStreamWAV:
+func _a_wav(d: PackedFloat32Array, bucle: bool, tasa := MEZCLA) -> AudioStreamWAV:
 	var bytes := PackedByteArray()
 	bytes.resize(d.size() * 2)
 	for i in d.size():
 		bytes.encode_s16(i * 2, int(clampf(d[i], -1.0, 1.0) * 32000.0))
 	var w := AudioStreamWAV.new()
 	w.format = AudioStreamWAV.FORMAT_16_BITS
-	w.mix_rate = MEZCLA
+	w.mix_rate = tasa
 	w.stereo = false
 	w.data = bytes
 	if bucle:
@@ -302,47 +302,101 @@ func _campana(f: float, dur: float) -> PackedFloat32Array:
 	return d
 
 
-# ---------------- Síntesis: oración susurrada y "whoosh" ----------------
+# ---------------- Síntesis: oración susurrada y ráfaga de viento ----------------
+# Se generan a 32 kHz (el resto de efectos usa 16 kHz) para que tengan agudos de "aire"
+# hasta 16 kHz, y llevan una reverberación corta para que suenen con espacio.
+
+const ALTA := 32000
+
 
 ## Coeficientes de un filtro pasa-banda (biquad RBJ, ganancia 0 dB en el pico).
-func _coef_banda(f: float, q: float) -> Array:
-	var w0 := TAU * clampf(f, 40.0, MEZCLA * 0.45) / MEZCLA
+func _coef_banda(f: float, q: float, tasa := MEZCLA) -> Array:
+	var w0 := TAU * clampf(f, 30.0, tasa * 0.45) / tasa
 	var alfa := sin(w0) / (2.0 * q)
 	var a0 := 1.0 + alfa
 	return [alfa / a0, -alfa / a0, -2.0 * cos(w0) / a0, (1.0 - alfa) / a0]  # b0, b2, a1, a2
 
 
-## Varias voces que rezan en susurros: ruido filtrado por las formantes de las vocales
-## (a, e, i, o, u), cortado en sílabas, con alguna "s" sibilante. Suena a rezo en voz baja.
+## Reverberación sencilla (Schroeder: 4 peines + 2 pasa-todo). seco 0..1 = cuánto sonido directo.
+func _reverb(d: PackedFloat32Array, tasa: int, cola: float, humedo: float) -> PackedFloat32Array:
+	var n := d.size() + int(cola * tasa)
+	var x := PackedFloat32Array()
+	x.resize(n)
+	for i in d.size():
+		x[i] = d[i]
+	var salida := PackedFloat32Array()
+	salida.resize(n)
+	for ms in [29.7, 37.1, 41.1, 43.7]:
+		var retraso := int(ms / 1000.0 * tasa)
+		var g := pow(0.001, (ms / 1000.0) / cola)
+		var buf := PackedFloat32Array()
+		buf.resize(n)
+		var suave := 0.0
+		for i in n:
+			var atras := buf[i - retraso] if i >= retraso else 0.0
+			suave = lerpf(suave, atras, 0.45)  # las paredes se comen los agudos
+			buf[i] = x[i] + suave * g
+			salida[i] += buf[i] * 0.25
+	for ms in [5.0, 1.7]:
+		var retraso := int(ms / 1000.0 * tasa)
+		var buf := PackedFloat32Array()
+		buf.resize(n)
+		var res := PackedFloat32Array()
+		res.resize(n)
+		for i in n:
+			var atras := buf[i - retraso] if i >= retraso else 0.0
+			buf[i] = salida[i] + atras * 0.5
+			res[i] = atras - buf[i] * 0.5
+		salida = res
+	for i in n:
+		salida[i] = x[i] * (1.0 - humedo) + salida[i] * humedo
+	return salida
+
+
+func _normalizar(d: PackedFloat32Array, vol: float) -> void:
+	var pico := 0.0
+	for v in d:
+		pico = maxf(pico, absf(v))
+	if pico <= 0.0:
+		return
+	for i in d.size():
+		d[i] = d[i] / pico * vol
+
+
+## Varias voces que rezan en susurros, despacio: ruido filtrado por las formantes de las vocales,
+## cortado en sílabas, con "s" sibilantes, un soplo grave de pecho y aire agudo. Con eco de iglesia.
 func _oracion_susurrada(dur: float) -> PackedFloat32Array:
 	const VOCALES := [[700.0, 1150.0], [450.0, 1900.0], [300.0, 2250.0], [480.0, 860.0], [330.0, 780.0]]
-	var n := int(dur * MEZCLA)
+	var tasa := ALTA
+	var n := int(dur * tasa)
 	var total := PackedFloat32Array()
 	total.resize(n)
 	for voz in 3:
-		var t := voz * 0.045 + randf() * 0.02
-		var desplazar := 1.0 + voz * 0.07  # cada voz un poco más aguda
-		while t < dur - 0.08:
-			var largo := randf_range(0.07, 0.13)
-			var inicio := int(t * MEZCLA)
-			# sibilante "s" antes de algunas sílabas
-			if randf() < 0.35:
-				var cs := _coef_banda(4200.0, 1.5)
+		var t := voz * 0.07 + randf() * 0.03
+		var desplazar := 1.0 + voz * 0.06
+		var pecho := 0.0
+		while t < dur - 0.15:
+			var largo := randf_range(0.11, 0.19)   # sílabas más lentas
+			var inicio := int(t * tasa)
+			if randf() < 0.35:   # sibilante "s": agudos de verdad (6–9 kHz)
+				var cs := _coef_banda(randf_range(6500.0, 8500.0), 1.2, tasa)
 				var x1 := 0.0; var x2 := 0.0; var y1 := 0.0; var y2 := 0.0
-				var ns := int(0.035 * MEZCLA)
+				var ns := int(0.05 * tasa)
 				for i in ns:
 					if inicio + i >= n: break
 					var x := randf_range(-1, 1)
 					var y: float = cs[0] * x + cs[1] * x2 - cs[2] * y1 - cs[3] * y2
 					x2 = x1; x1 = x; y2 = y1; y1 = y
-					total[inicio + i] += y * 0.35 * sin(PI * i / ns)
+					total[inicio + i] += y * 0.3 * sin(PI * i / ns)
 				inicio += int(ns * 0.7)
 			var v: Array = VOCALES.pick_random()
-			var c1 := _coef_banda(v[0] * desplazar, 5.0)
-			var c2 := _coef_banda(v[1] * desplazar, 8.0)
+			var c1 := _coef_banda(v[0] * desplazar, 4.0, tasa)
+			var c2 := _coef_banda(v[1] * desplazar, 6.0, tasa)
+			var c3 := _coef_banda(3000.0 * desplazar, 3.0, tasa)   # tercera formante: presencia
 			var a1 := [0.0, 0.0, 0.0, 0.0]
 			var a2 := [0.0, 0.0, 0.0, 0.0]
-			var ns2 := int(largo * MEZCLA)
+			var a3 := [0.0, 0.0, 0.0, 0.0]
+			var ns2 := int(largo * tasa)
 			for i in ns2:
 				if inicio + i >= n: break
 				var x := randf_range(-1, 1)
@@ -350,37 +404,53 @@ func _oracion_susurrada(dur: float) -> PackedFloat32Array:
 				a1[1] = a1[0]; a1[0] = x; a1[3] = a1[2]; a1[2] = y1v
 				var y2v: float = c2[0] * x + c2[1] * a2[1] - c2[2] * a2[2] - c2[3] * a2[3]
 				a2[1] = a2[0]; a2[0] = x; a2[3] = a2[2]; a2[2] = y2v
+				var y3v: float = c3[0] * x + c3[1] * a3[1] - c3[2] * a3[2] - c3[3] * a3[3]
+				a3[1] = a3[0]; a3[0] = x; a3[3] = a3[2]; a3[2] = y3v
+				pecho = lerpf(pecho, x, 0.012)                       # soplo grave (~60–150 Hz)
+				var aire := x * 0.05                                  # aire agudo, muy suave
 				var tt := float(i) / ns2
-				var env := minf(tt / 0.15, 1.0) * minf((1.0 - tt) / 0.35, 1.0)
-				total[inicio + i] += (y1v + y2v * 0.6) * env * 0.9
-			t += largo + randf_range(0.012, 0.04)
-	# fundido general y volumen
-	var pico := 0.0
-	for i in n:
-		pico = maxf(pico, absf(total[i]))
+				var env := minf(tt / 0.2, 1.0) * minf((1.0 - tt) / 0.4, 1.0)
+				total[inicio + i] += (y1v * 0.9 + y2v * 0.55 + y3v * 0.25 + pecho * 2.2 + aire) * env
+			t += largo + randf_range(0.03, 0.08)
 	for i in n:
 		var tt := float(i) / n
-		total[i] = total[i] / maxf(pico, 0.001) * 0.5 * minf(tt / 0.06, 1.0) * minf((1.0 - tt) / 0.25, 1.0)
+		total[i] *= minf(tt / 0.08, 1.0) * minf((1.0 - tt) / 0.3, 1.0)
+	_normalizar(total, 1.0)
+	total = _reverb(total, tasa, 0.9, 0.35)
+	_normalizar(total, 0.28)   # más bajo que antes (0.5)
 	return total
 
 
-## "Whoooosh": ruido de aire cuyo filtro sube y baja rápido, como algo que pasa volando.
-func _whoosh(dur: float) -> PackedFloat32Array:
-	var n := int(dur * MEZCLA)
+## Ráfaga de viento ("whoooosh"): ruido de aire que crece, pasa y se va, con cuerpo grave,
+## un barrido medio y aire agudo, más una cola de eco.
+func _rafaga(dur: float) -> PackedFloat32Array:
+	var tasa := ALTA
+	var n := int(dur * tasa)
 	var d := PackedFloat32Array()
 	d.resize(n)
 	var x1 := 0.0; var x2 := 0.0; var y1 := 0.0; var y2 := 0.0
+	var h1 := 0.0; var h2 := 0.0; var g1 := 0.0; var g2 := 0.0
 	var grave := 0.0
+	var grave2 := 0.0
+	var ca := _coef_banda(7000.0, 0.8, tasa)
 	for i in n:
 		var tt := float(i) / n
-		var f := 350.0 + 2600.0 * sin(PI * pow(tt, 0.7))   # barrido: sube y vuelve a bajar
-		var c := _coef_banda(f, 1.3)
+		# barrido: sube rápido, baja despacio (como algo que pasa a tu lado)
+		var f := 220.0 + 1900.0 * sin(PI * pow(tt, 0.6))
+		var c := _coef_banda(f, 0.9, tasa)
 		var x := randf_range(-1, 1)
 		var y: float = c[0] * x + c[1] * x2 - c[2] * y1 - c[3] * y2
 		x2 = x1; x1 = x; y2 = y1; y1 = y
-		grave = lerpf(grave, x, 0.04)                    # cuerpo de aire grave
-		var env := pow(sin(PI * minf(tt * 1.15, 1.0)), 1.6)
-		d[i] = (y * 1.1 + grave * 1.4) * env * 0.6
+		var ha: float = ca[0] * x + ca[1] * h2 - ca[2] * g1 - ca[3] * g2  # aire agudo
+		h2 = h1; h1 = x; g2 = g1; g1 = ha
+		grave = lerpf(grave, x, 0.02)
+		grave2 = lerpf(grave2, grave, 0.05)                    # retumbo de aire muy grave
+		var rafaga := 0.75 + 0.25 * sin(TAU * 7.0 * tt + randf() * 0.3)  # el viento "late"
+		var env := pow(sin(PI * minf(pow(tt, 0.8) * 1.05, 1.0)), 1.4) * rafaga
+		d[i] = (y * 1.0 + ha * 0.35 * env + grave * 1.6 + grave2 * 3.0) * env
+	_normalizar(d, 1.0)
+	d = _reverb(d, tasa, 0.6, 0.25)
+	_normalizar(d, 0.55)
 	return d
 
 

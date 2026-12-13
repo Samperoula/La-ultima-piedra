@@ -8,6 +8,19 @@
 [ext_resource type="Script" path="res://scripts/objetos/interactuable.gd" id="Interaccion"]
 [ext_resource type="Script" path="res://scripts/objetos/altar.gd" id="Altar"]
 [ext_resource type="Texture2D" path="res://resources/Export/Nivel4/tileset.iglesia.png" id="Iglesia"]
+[ext_resource type="Texture2D" path="res://resources/Export/Extras/altar.png" id="AltarExtras"]
+[ext_resource type="Texture2D" path="res://resources/Export/Nivel2-3/velas encendidas.png" id="VelasOn"]
+[ext_resource type="Texture2D" path="res://resources/Export/Nivel2-3/velas apagadas.png" id="VelasOff"]
+[ext_resource type="Script" path="res://scripts/objetos/luz_vela.gd" id="Titilar"]
+
+[sub_resource type="Gradient" id="GradienteVela"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="LuzVela"]
+gradient = SubResource("GradienteVela")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
 
 [sub_resource type="AtlasTexture" id="Hueco"]
 atlas = ExtResource("Iglesia")
@@ -59,8 +72,40 @@ id = "altar3"
 radio = 18.0
 
 [node name="Base" type="Sprite2D" parent="Altar"]
-position = Vector2(0, -9)
-texture = SubResource("Pedestal")
+position = Vector2(0, -11)
+texture = ExtResource("AltarExtras")
+
+[node name="VelasEncendidas" type="Node2D" parent="Altar"]
+
+[node name="Izquierda" type="Sprite2D" parent="Altar/VelasEncendidas"]
+position = Vector2(-11, -17)
+texture = ExtResource("VelasOn")
+
+[node name="Derecha" type="Sprite2D" parent="Altar/VelasEncendidas"]
+position = Vector2(11, -17)
+texture = ExtResource("VelasOn")
+flip_h = true
+
+[node name="Luz" type="PointLight2D" parent="Altar/VelasEncendidas"]
+position = Vector2(0, -22)
+color = Color(1, 0.75, 0.45, 1)
+texture = SubResource("LuzVela")
+texture_scale = 1.4
+energy = 0.8
+script = ExtResource("Titilar")
+energia = 0.8
+
+[node name="VelasApagadas" type="Node2D" parent="Altar"]
+visible = false
+
+[node name="Izquierda" type="Sprite2D" parent="Altar/VelasApagadas"]
+position = Vector2(-11, -17)
+texture = ExtResource("VelasOff")
+
+[node name="Derecha" type="Sprite2D" parent="Altar/VelasApagadas"]
+position = Vector2(11, -17)
+texture = ExtResource("VelasOff")
+flip_h = true
 
 [node name="Hueco" type="Area2D" parent="."]
 position = Vector2(328, 40)

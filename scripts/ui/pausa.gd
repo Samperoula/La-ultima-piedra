@@ -149,7 +149,7 @@ func _pintar() -> void:
 		_ayuda.add_theme_font_size_override("font_size", 9)
 		for k in _etiquetas.size():
 			_etiquetas[k].visible = true
-			_etiquetas[k].text = ("›  %s  ‹" if k == _sel else "%s") % OPCIONES[k]
+			_etiquetas[k].text = (">  %s  <" if k == _sel else "%s") % OPCIONES[k]
 			_etiquetas[k].add_theme_color_override("font_color", Color(1, 0.85, 0.5) if k == _sel else Color(0.75, 0.72, 0.7))
 	# re-centrar la caja
 	await get_tree().process_frame

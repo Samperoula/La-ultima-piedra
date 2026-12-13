@@ -7,6 +7,8 @@ const BRILLO_MAX := 1.45
 @onready var pantalla: SubViewportContainer = $MarcoPantalla/screen_container
 @onready var viewport: SubViewport = pantalla.get_node("RPGViewport")
 @onready var tubo: ShaderMaterial = pantalla.material
+var _brillo_tv: ShaderMaterial  ## La luz de la pantalla sobre la carcasa (ui/tv_brillo.gdshader)
+var _led: ShaderMaterial        ## Letras de INICIAR que brillan con la TV apagada (ui/boton_led.gdshader)
 @onready var prologo: Control = viewport.get_node("Prologo")
 @onready var texto: Label = prologo.get_node("Texto")
 @onready var boton: TextureButton = $tv_button
@@ -20,6 +22,7 @@ var _inicio_pausa := 0
 
 
 func _ready() -> void:
+	_preparar_brillo_tv()
 	Juego.registrar(viewport.get_node("Escena"), viewport.get_node("HUD"),
 		viewport.get_node("Dialogo"), viewport.get_node("Fade"))
 	Juego.reinicio_solicitado.connect(_iniciar_partida)
@@ -52,6 +55,9 @@ func _on_tv_button_pressed() -> void:
 		estatica.stream_paused = not encendida
 	boton.tooltip_text = "Apagar TV" if encendida else "Encender TV"
 	tubo.set_shader_parameter("encendido", _apertura_actual if encendida else 0.0)
+	if _brillo_tv:
+		_brillo_tv.set_shader_parameter("encendido", _apertura_actual if encendida else 0.0)
+	_poner_led(0.0 if encendida else 1.0)
 	if encendida:
 		Estado.tiempo_inicio += Time.get_ticks_msec() - _inicio_pausa
 	else:
@@ -96,6 +102,9 @@ func _iniciar_partida() -> void:
 func _apertura(valor: float) -> void:
 	_apertura_actual = valor
 	tubo.set_shader_parameter("encendido", valor if encendida else 0.0)
+	if _brillo_tv:
+		_brillo_tv.set_shader_parameter("encendido", valor if encendida else 0.0)
+	_poner_led((1.0 - clampf(valor * 3.0, 0.0, 1.0)) if encendida else 1.0)
 
 
 func _ruido(valor: float) -> void:
@@ -115,3 +124,27 @@ func _pantalla_completa() -> void:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 	else:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+
+## La pantalla ilumina la carcasa de la TV con lo que está mostrando.
+func _preparar_brillo_tv() -> void:
+	var carcasa := get_node_or_null("Carcasa/TextureRect") as TextureRect
+	if carcasa == null:
+		return
+	_brillo_tv = ShaderMaterial.new()
+	_brillo_tv.shader = preload("res://scripts/ui/tv_brillo.gdshader")
+	_brillo_tv.set_shader_parameter("pantalla", viewport.get_texture())
+	# Hueco de la pantalla dentro de la imagen de la TV (en píxeles de la imagen: 28,26 → 285,248)
+	var tam := carcasa.texture.get_size()
+	_brillo_tv.set_shader_parameter("tam_textura", tam)
+	_brillo_tv.set_shader_parameter("rect_pantalla", Vector4(28.0 / tam.x, 26.0 / tam.y, 257.0 / tam.x, 222.0 / tam.y))
+	carcasa.material = _brillo_tv
+	_led = ShaderMaterial.new()
+	_led.shader = preload("res://scripts/ui/boton_led.gdshader")
+	boton.material = _led
+	_poner_led(0.0 if encendida else 1.0)
+
+
+func _poner_led(valor: float) -> void:
+	if _led:
+		_led.set_shader_parameter("led", valor)

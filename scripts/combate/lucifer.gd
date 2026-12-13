@@ -31,6 +31,7 @@ var suelo_libre: Array[Vector2] = []  ## Baldosas libres para poner páginas
 
 
 func _ready() -> void:
+	Escenario.oclusor_de_pies(self, 14.0, 0.0)
 	add_to_group("enemigos")
 	material = Efectos.sin_sombra()
 	z_index = 3

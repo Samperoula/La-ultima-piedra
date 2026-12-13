@@ -1,9 +1,9 @@
 extends Node2D
 ## Las 3 habilidades de Cantuña (se activan después de firmar el pacto):
-##   J  Orar          → una oración: onda de luz en CÍRCULO alrededor de él (golpea en todas direcciones).
+##   J  Orar          > una oración: onda de luz en CÍRCULO alrededor de él (golpea en todas direcciones).
 ##                      3 rezos seguidos = el último hace el doble y llega más lejos.
-##   K  Farol         → destello en cono: daña y ATURDE. Gasta 1 aceite.
-##   L  Agua bendita  → lanza un frasco que explota. Busca al enemigo más cercano.
+##   K  Farol         > destello en cono: daña y ATURDE. Gasta 1 aceite.
+##   L  Agua bendita  > lanza un frasco que explota. Busca al enemigo más cercano.
 ## (Rodar con Espacio está en player.gd.)
 
 signal usada(habilidad: String)   ## La HUD la escucha para mostrar la recarga
@@ -145,7 +145,7 @@ func _draw() -> void:
 		"orar":
 			# Onda de oración: un anillo de luz que se abre desde Cantuña
 			# con pequeñas cruces que giran a su alrededor.
-			var k := _efecto_t / DURACION_ORAR       # 1 → 0
+			var k := _efecto_t / DURACION_ORAR       # 1 > 0
 			var avance := 1.0 - k
 			var radio_max := Datos.ORAR_RADIO_FUERTE if _efecto_fuerte else Datos.ORAR_RADIO
 			var r := radio_max * (0.35 + 0.65 * avance)

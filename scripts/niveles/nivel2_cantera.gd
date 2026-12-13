@@ -219,14 +219,20 @@ func _capataz_vencido() -> void:
 
 
 ## Rejas de hierro que cierran la arena del Capataz.
-class Rejas extends Node2D:
+## Las rejas que cierran la arena: arte del equipo ("Barras puerta capataz").
+class Rejas extends Sprite2D:
 	func _ready() -> void:
+		texture = preload("res://resources/Export/Extras/barras_capataz.png")
+		offset = Vector2(0, -8)
+		# se repite (sin estirar los píxeles) hasta cubrir todo el paso de 72 px
+		texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		region_enabled = true
+		region_rect = Rect2(-6, 0, 72, texture.get_height())
 		material = Efectos.sin_sombra()
 		z_index = 2
-
-	func _draw() -> void:
-		draw_rect(Rect2(-36, -6, 72, 3), Color(0.18, 0.16, 0.16))
-		for i in 10:
-			var x := -34 + i * 7.5
-			draw_line(Vector2(x, -18), Vector2(x, 4), Color(0.25, 0.22, 0.22), 2.0)
-			draw_line(Vector2(x + 0.5, -18), Vector2(x + 0.5, 4), Color(0.45, 0.4, 0.38), 1.0)
+		# Caen de golpe desde arriba
+		position.y = -24
+		modulate.a = 0.0
+		var t := create_tween().set_parallel()
+		t.tween_property(self, "position:y", 0.0, 0.18).set_ease(Tween.EASE_IN)
+		t.tween_property(self, "modulate:a", 1.0, 0.1)

@@ -9,9 +9,11 @@ var muestra_hud := true
 @export var ambiente := "cueva"                 ## Sonido de fondo (ver sonido.gd)
 
 @onready var jugador: CharacterBody2D = $Jugador
+const MARGEN_CAMARA := 32.0  ## 2 baldosas
 
 func _ready() -> void:
-	jugador.poner_limites_camara(limites)
+	# 2 baldosas de margen: las paredes no quedan pegadas al borde de la cámara
+	jugador.poner_limites_camara(limites.grow(MARGEN_CAMARA))
 	jugador.luz.enabled = oscuro
 	var retorno: Variant = Juego.consumir_posicion_retorno()
 	if retorno is Vector2:
@@ -26,6 +28,10 @@ func _ready() -> void:
 		add_child(preload("res://scripts/objetos/alucinaciones.gd").new())
 	jugador.murio.connect(_al_morir_jugador)
 	iniciar()
+	# Y-sort, sombras, obstáculos e instrumentos (espera a que existan las colisiones del mapa)
+	await get_tree().physics_frame
+	if is_inside_tree():
+		Escenario.preparar(self)
 
 
 ## Sobrescribe esto en cada nivel para su lógica propia.

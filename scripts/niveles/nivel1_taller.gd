@@ -1,7 +1,7 @@
 extends "res://scripts/nivel.gd"
 ## Nivel 1 · El taller (9 p. m.) · sin peligro.
-## Orden: despertar → hablar con el fraile (carta) → mesa (puzzle de planos)
-## → aparece el hombre elegante → firmar el pacto → salir por la puerta.
+## Orden: despertar > hablar con el fraile (carta) > mesa (puzzle de planos)
+## > aparece el hombre elegante > firmar el pacto > salir por la puerta.
 
 const Puzzle := preload("res://escenas/ui/puzzle_planos.tscn")
 const DialogoDatos := preload("res://scripts/objetos/dialogo_datos.gd")
@@ -28,6 +28,7 @@ func iniciar() -> void:
 
 
 func _despertar() -> void:
+	$Despertar.mostrar_durmiendo()  # ya está en la cama desde que se ve el taller
 	Juego.en_cinematica = true
 	jugador.hide()
 	jugador.set_physics_process(false)

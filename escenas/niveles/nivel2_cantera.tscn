@@ -14,7 +14,7 @@
 [ext_resource type="PackedScene" path="res://escenas/objetos/vigia.tscn" id="24_esp"]
 [ext_resource type="SpriteFrames" uid="uid://br6dd670hd2n3" path="res://resources/animaciones/capataz.tres" id="25_cap"]
 [ext_resource type="Texture2D" path="res://resources/Export/Nivel2-3/velas encendidas.png" id="26_vela"]
-[ext_resource type="Texture2D" path="res://resources/Export/Nivel2-3/pila de calaveras.png" id="27_calaveras"]
+[ext_resource type="Texture2D" path="res://resources/Export/Nivel2-3/pila de calaveras amarilla.png" id="27_calaveras"]
 [ext_resource type="SpriteFrames" uid="uid://cii0fup2jaeeq" path="res://resources/animaciones/cargador_latigo.tres" id="28_latigo"]
 
 [ext_resource type="Texture2D" path="res://resources/Export/Nivel2-3/calavera.amarilla.png" id="29_calavera"]

@@ -20,6 +20,13 @@ var _duracion_arco := 0.45
 
 static func fuego(desde: Vector2, direccion: Vector2, rapidez: float, p_dano: int) -> Proyectil:
 	var p := Proyectil.new()
+	# resplandor: la bola de fuego ilumina el suelo por donde pasa
+	var luz := PointLight2D.new()
+	luz.texture = Efectos.textura_luz()
+	luz.texture_scale = 0.9
+	luz.color = Color(1, 0.45, 0.15)
+	luz.energy = 1.2
+	p.add_child(luz)
 	p.position = desde
 	p.velocidad = direccion.normalized() * rapidez
 	p.dano = p_dano
@@ -94,6 +101,8 @@ func _choca_pared() -> bool:
 
 func _apagar() -> void:
 	Efectos.humo(self, global_position, Color(color, 0.7), 4)
+	if not de_jugador:
+		Efectos.impacto(self, global_position, color, "circulo", 8.0)
 	queue_free()
 
 
@@ -102,6 +111,7 @@ func _draw() -> void:
 		draw_rect(Rect2(-2, -3, 4, 6), color)
 		draw_rect(Rect2(-1, -5, 2, 2), Color(0.9, 0.9, 0.9))
 		return
+	draw_circle(Vector2.ZERO, radio + 3.0 + sin(_t * 40.0), Color(color, 0.18))  # halo que vibra
 	draw_circle(Vector2.ZERO, radio + 1.5, Color(color, 0.35))
 	draw_circle(Vector2.ZERO, radio, color)
 	draw_circle(Vector2.ZERO, radio * 0.45, Color(1, 0.95, 0.7))
