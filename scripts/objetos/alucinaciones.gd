@@ -41,7 +41,7 @@ func _susurro(pos: Vector2) -> void:
 	Sonido.tocar("susurro", randf_range(0.8, 1.2))
 	var l := Label.new()
 	l.text = ["Cantuña…", "…dámela…", "…ríndete…", "…es mío…", "…¿dónde está?…"].pick_random()
-	l.add_theme_font_size_override("font_size", 8)
+	l.add_theme_font_size_override("font_size", 9)
 	l.add_theme_color_override("font_color", Color(0.8, 0.2, 0.2))
 	l.global_position = pos
 	l.modulate.a = 0

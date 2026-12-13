@@ -11,7 +11,6 @@ const MEZCLA := 16000
 const ARCHIVOS := {
 	"amb_intro": "res://sonidos/musica/intro.ogg",
 	"amb_taller": "res://sonidos/musica/taller.ogg",
-	"amb_calles": "res://sonidos/musica/calles.ogg",
 	"amb_cueva": "res://sonidos/musica/cueva.ogg",
 	"amb_criptas": "res://sonidos/musica/criptas.ogg",
 	"amb_atrio": "res://sonidos/musica/atrio.ogg",
@@ -21,7 +20,6 @@ const ARCHIVOS := {
 	# Capas pesadas: la MISMA pista con bajo sucio, latido, voces graves y churo.
 	# Suenan en sincronía y su volumen sube cuando el diablo está cerca (ver pedir_tension).
 	"amb_taller_pesada": "res://sonidos/musica/taller_pesada.ogg",
-	"amb_calles_pesada": "res://sonidos/musica/calles_pesada.ogg",
 	"amb_cueva_pesada": "res://sonidos/musica/cueva_pesada.ogg",
 	"amb_criptas_pesada": "res://sonidos/musica/criptas_pesada.ogg",
 	"amb_atrio_pesada": "res://sonidos/musica/atrio_pesada.ogg",
@@ -37,7 +35,10 @@ var tension := 0.0            ## 0 = pista normal · 1 = versión pesada al máx
 var _pedida := 0.0
 var tension_base := 0.0       ## mínimo del nivel (p. ej. el laberinto de las criptas)
 var diablo_hablando := false
-var volumen := 2  ## 0 = mudo … 3 = máximo (lo cambia la perilla de la TV)
+var volumen := 40.0:  ## La perilla ajusta una ganancia lineal del 0 al 100.
+	set(valor):
+		volumen = clampf(valor, 0.0, 100.0)
+		aplicar_volumen()
 
 
 func _ready() -> void:
@@ -54,8 +55,9 @@ func _ready() -> void:
 
 
 func aplicar_volumen() -> void:
-	var db: float = [-80.0, -16.0, -8.0, 0.0][volumen]
-	AudioServer.set_bus_volume_db(0, db)
+	if volumen > 0.0:
+		AudioServer.set_bus_volume_linear(0, volumen / 100.0)
+	AudioServer.set_bus_mute(0, volumen == 0.0)
 
 
 func tocar(nombre: String, tono := 1.0) -> void:

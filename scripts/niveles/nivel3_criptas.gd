@@ -5,37 +5,7 @@ extends "res://scripts/nivel.gd"
 ## - El Escribano oye los pasos: pasar con Shift (sigilo). Si te oye, el diablo te revive (−25 Alma).
 ## - 3 páginas del contrato (cláusulas para la pelea final).
 ## - Fraile falso (decisión) y oferta 2 del diablo.
-##
-## Para cambiar el laberinto, edita MAPA: '#' pared · '.' piso · P inicio · L altar
-## 1 2 3 páginas · F fraile · E escribano · N nicho (fin) · O oferta del diablo · a b c almas
-
-const MAPA := [
-	"########################################",
-	"#P....#..v.r.v..#a..v.r.v..#....1.v.r.v#",
-	"#..L..#.........#..........#...........#",
-	"#.....#...##....#....##....#....####...#",
-	"#.....O...#..........#.........#.......#",
-	"###..##...#...####...#...####..#...#####",
-	"#v...v#...#...#..#...#...#.....#..v.r.v#",
-	"#..2..#####...#..#...#####.....###.....#",
-	"#.....#.....k.#..#b......x.....#.c.....#",
-	"#...k.#...#####..#######...#...#...##..#",
-	"##.####...#.....E......#...#...#...#...#",
-	"#v.r.v#...#...######...#...#####...#...#",
-	"#..F..#.......#....#.......#.....x.#...#",
-	"#.....#####...#.v3.#####...#...##..#...#",
-	"#.x...........#...v#....k......#.......#",
-	"#######...#####....#...#########...##..#",
-	"#........k...................k.....#.N.#",
-	"########################################",
-]
-
-# Rutas de las almas (en baldosas, relativas a su punto de inicio a/b/c)
-const RUTAS := {
-	"a": [Vector2(0, 0), Vector2(8, 0), Vector2(8, 1), Vector2(0, 1)],
-	"b": [Vector2(0, 0), Vector2(10, 0)],
-	"c": [Vector2(0, 0), Vector2(0, 6)],
-}
+## El mapa y sus encuentros se editan en nivel3_criptas.tscn.
 
 const FRAGMENTOS := {
 	"1": ["«El pacto será cumplido…»", ""],
@@ -43,110 +13,53 @@ const FRAGMENTOS := {
 	"3": ["«…al primer rayo del sol.»", Datos.CLAUSULA_PRIMER_RAYO],
 }
 
-var almas: Array[Node2D] = []
-var escribano: Node2D
+@onready var almas: Node2D = $Almas
+@onready var escribano: Node2D = $Escribano
+@onready var fraile: Node2D = $FraileFalso
 
 
 func iniciar() -> void:
-	var m := construir_mapa(PackedStringArray(MAPA), Color(0.36, 0.32, 0.38), Color(0.1, 0.09, 0.11), Color.GRAY, {
-		"arriba": preload("res://resources/arte/cripta_pared_arriba.png"),
-		"frente": preload("res://resources/arte/cripta_pared.png"),
-		"piso": preload("res://resources/derivados/cantera_baldosa.png"),
-		"piso2": preload("res://resources/derivados/cantera_baldosa_2.png"),
-	})
-	for p in m.get("r", []):
-		decorar("retablo", p)
-	for p in m.get("v", []):
-		decorar("vela", p)
-	for p in m.get("k", []):
-		decorar("calaveras", p)
-	for p in m.get("x", []):
-		decorar("cruz", p)
-	if not volviendo_de_batalla and Estado.checkpoint.escena != Juego.escena_actual:
-		jugador.global_position = m["P"][0]
-		jugador.camara.reset_smoothing()
+	for pagina in $Paginas.get_children():
+		if Estado.flag("pagina_" + pagina.id):
+			pagina.queue_free()
+		else:
+			pagina.interactuado.connect(_on_pagina.bind(pagina))
 
-	# Altar 2
-	var altar := preload("res://scripts/objetos/altar.gd").new()
-	altar.id = "altar2"
-	altar.radio = 18
-	altar.position = m["L"][0]
-	add_child(altar)
+	if Estado.flag("fraile_resuelto"):
+		fraile.queue_free()
+	else:
+		$FraileFalso/Hablar.interactuado.connect(_on_fraile.bind(fraile))
 
-	# Páginas del contrato
-	for id in ["1", "2", "3"]:
-		if Estado.flag("pagina_" + id):
-			continue
-		var pg := preload("res://scripts/objetos/interactuable.gd").new()
-		pg.id = id
-		pg.radio = 14
-		pg.position = m[id][0]
-		pg.pista = "Leer página"
-		pg.add_child(crear_item(preload("res://resources/letter.png")))
-		pg.interactuado.connect(_on_pagina.bind(pg))
-		add_child(pg)
-
-	# Fraile falso
-	if not Estado.flag("fraile_resuelto"):
-		var fraile := preload("res://scripts/objetos/figura.gd").new()
-		fraile.name = "FraileFalso"
-		fraile.color_cuerpo = Color(0.42, 0.32, 0.22)
-		fraile.textura = preload("res://resources/personajes/fraile.png")
-		fraile.position = m["F"][0] + Vector2(0, 6)
-		fraile.add_child(SombraFalsa.new())
-		var hablar := preload("res://scripts/objetos/interactuable.gd").new()
-		hablar.position = Vector2(0, -8)
-		hablar.radio = 18
-		hablar.interactuado.connect(_on_fraile.bind(fraile))
-		fraile.add_child(hablar)
-		add_child(fraile)
-
-	# Escribano
-	escribano = preload("res://scripts/objetos/escribano.gd").new()
-	escribano.position = m["E"][0] + Vector2(0, 4)
-	escribano.sordo = Estado.flag("oferta2_aceptada")
+	var oferta_aceptada := Estado.flag("oferta2_aceptada")
+	escribano.sordo = oferta_aceptada
 	escribano.atrapado.connect(_on_escribano)
-	add_child(escribano)
+	for alma in almas.get_children():
+		if Juego.clave_enemigo(alma.name) in Estado.enemigos_derrotados:
+			alma.queue_free()
+		else:
+			alma.congelado = oferta_aceptada
+			alma.detectado.connect(_on_alma_detecta)
 
-	# Almas en pena
-	for id in ["a", "b", "c"]:
-		if Juego.clave_enemigo("alma_" + id) in Estado.enemigos_derrotados or not m.has(id):
-			continue
-		var v := preload("res://escenas/objetos/vigia.tscn").instantiate()
-		v.name = "alma_" + id
-		v.position = m[id][0] if m.has(id) else Vector2.ZERO
-		var ruta := PackedVector2Array()
-		for p in RUTAS[id]:
-			ruta.append(p * TAM)
-		v.puntos = ruta
-		v.alcance = 56
-		v.angulo = 60
-		v.velocidad = 26
-		v.congelado = Estado.flag("oferta2_aceptada")
-		v.detectado.connect(_on_alma_detecta.bind(id))
-		add_child(v)
-		almas.append(v)
-
-	# Nicho final
-	var nicho := preload("res://scripts/objetos/interactuable.gd").new()
-	nicho.position = m["N"][0]
-	nicho.radio = 16
-	nicho.pista = "Mirar nicho"
-	nicho.add_child(crear_item(preload("res://resources/arte/calaveras.png")))
-	nicho.interactuado.connect(_on_nicho)
-	add_child(nicho)
-
-	if not Estado.flag("oferta2_resuelta"):
-		crear_zona(Rect2(m["O"][0] - Vector2(8, 40), Vector2(16, 64)), _oferta_diablo)
+	$Nicho.interactuado.connect(_on_nicho)
+	if Estado.flag("oferta2_resuelta"):
+		$OfertaDiablo.queue_free()
+	else:
+		$OfertaDiablo.body_entered.connect(_al_entrar_oferta)
 
 	if not Estado.flag("criptas_intro"):
 		Estado.poner_flag("criptas_intro")
 		_entrada()
 
 
+func _al_entrar_oferta(cuerpo: Node2D) -> void:
+	if cuerpo == jugador and Juego.jugador_puede_moverse():
+		$OfertaDiablo.queue_free()
+		_oferta_diablo()
+
+
 func _entrada() -> void:
 	Juego.en_cinematica = true
-	await Juego.ambiente.capitulo("IV · Las criptas", "Tres de la madrugada · donde duermen los frailes")
+	await Juego.ambiente.capitulo("III · Las criptas", "Tres de la madrugada · donde duermen los frailes")
 	Sonido.tension_base = 0.3  # el laberinto es terreno del diablo: la música nunca baja del todo
 	await Juego.decir([
 		["", "3 de la madrugada. Las criptas del convento."],
@@ -217,14 +130,21 @@ func _on_fraile(_id: String, fraile: Node2D) -> void:
 func _on_escribano() -> void:
 	Sonido.tocar("descubierto")
 	Juego.en_cinematica = true
-	await Juego.decir([["Escribano", "¡¿Quién anda ahí?! ¡Pasos de vivo! ¡AMO, UN INTRUSO EN LAS CRIPTAS!"]])
+	Estado.sospecha += 15
+	await Juego.decir([["Escribano", "¡¿Quién anda ahí?! ¡Pasos de vivo! ¡AMO, UN INTRUSO EN LAS CRIPTAS!"], ["", "(+15 Sospecha)"]])
 	Juego.en_cinematica = false
+	if Juego.revisar_final():
+		return
 	await revivir_en_mapa()
 
 
-func _on_alma_detecta(vigia: Node2D, _id: String) -> void:
+func _on_alma_detecta(vigia: Node2D) -> void:
+	if vigia.hostil:
+		return
+	Estado.sospecha += Datos.SOSPECHA_POR_PATRULLA
+	if Juego.revisar_final():
+		return
 	vigia.volverse_hostil()
-
 
 func _oferta_diablo() -> void:
 	Juego.en_cinematica = true
@@ -236,9 +156,8 @@ func _oferta_diablo() -> void:
 		Estado.alma -= 15
 		Estado.sospecha += 25
 		Estado.poner_flag("oferta2_aceptada")
-		for a in almas:
-			if is_instance_valid(a):
-				a.congelado = true
+		for a in almas.get_children():
+			a.congelado = true
 		escribano.sordo = true
 		await Juego.decir([["Diablo", "Las almas se apartan. Aunque… ¿qué querrás esconder al fondo?"]])
 		if Juego.revisar_final():
@@ -287,10 +206,3 @@ func _on_nicho(_id: String) -> void:
 	Estado.checkpoint = {"escena": "", "pos": Vector2.ZERO}
 	Juego.cambiar_escena(Datos.NIVEL_4)
 
-
-class SombraFalsa extends Node2D:
-	## La sombra del fraile falso tiene cuernos.
-	func _draw() -> void:
-		draw_colored_polygon(PackedVector2Array([Vector2(-3, 0), Vector2(3, 0), Vector2(8, 12), Vector2(-8, 12)]), Color(0, 0, 0, 0.5))
-		draw_colored_polygon(PackedVector2Array([Vector2(-6, 12), Vector2(-3, 12), Vector2(-7, 17)]), Color(0, 0, 0, 0.5))
-		draw_colored_polygon(PackedVector2Array([Vector2(6, 12), Vector2(3, 12), Vector2(7, 17)]), Color(0, 0, 0, 0.5))

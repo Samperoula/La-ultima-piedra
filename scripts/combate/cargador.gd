@@ -11,6 +11,8 @@ extends EnemigoBase
 		recorrido = valor
 		queue_redraw()
 @export var velocidad := 30.0       ## Velocidad de patrulla
+@export var enemigo := "cargador"   ## "cargador" o "latigo" (vigía con látigo: alcance más largo)
+@export var apariencia: SpriteFrames
 
 enum Modo { PATRULLA, PERSIGUE, ATACA, VUELVE }
 var modo := Modo.PATRULLA
@@ -23,8 +25,11 @@ var _sin_ver := 0.0
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
+	tipo = enemigo
 	super._ready()
 	_inicio = position
+	if apariencia != null and animacion:
+		animacion.sprite_frames = apariencia
 	if animacion:
 		animacion.orientar(recorrido)
 
@@ -93,6 +98,8 @@ func _lo_ve(j: Node2D, dist: float) -> bool:
 
 func _descubrir() -> void:
 	modo = Modo.PERSIGUE
+	Estado.sospecha += Datos.SOSPECHA_POR_PATRULLA
+	Juego.revisar_final()
 	_sin_ver = 0.0
 	_espera_ataque = 0.5
 	Sonido.tocar("descubierto")

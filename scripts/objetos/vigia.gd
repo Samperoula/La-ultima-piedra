@@ -25,7 +25,6 @@ var _destino := 1
 var _espera := 0.0
 var _enfriamiento := 0.0
 var _cono := PackedVector2Array()
-const IDLE_LUCIFER := preload("res://resources/animaciones/lucifer.tres")
 @onready var animacion: AnimatedSprite2D = $Animacion
 var _flotacion := 0.0
 var _cuadro := randi() % 2
@@ -37,11 +36,6 @@ func _ready() -> void:
 	_inicio = position
 	if puntos.size() > 1:
 		mirando = (puntos[1] - puntos[0]).normalized()
-	if estilo == "diablo":
-		animacion.sprite_frames = preload("res://scripts/combate/lucifer.gd").crear_frames()
-		animacion.mira_izquierda = true   # la tira de caminar del diablo mira a la izquierda
-		animacion.scale = Vector2(0.75, 0.75)
-		animacion.position.y = -14.0
 	animacion.orientar(Vector2.ZERO)
 	# El cono y el fantasma brillan aunque el nivel esté oscuro
 	var m := CanvasItemMaterial.new()
@@ -68,7 +62,10 @@ func _physics_process(delta: float) -> void:
 		animacion.position.y = -10.0 + sin(_flotacion * 3.0) * 2.0
 		animacion.modulate.a = 0.28 if congelado else 0.72 + sin(_flotacion * 5.0) * 0.15
 	else:
-		animacion.orientar(Vector2.ZERO if congelado else mirando)
+		animacion.flip_h = mirando.x > 0.0
+		var anim: StringName = &"idle" if congelado or _espera > 0.0 else &"caminar"
+		if animacion.sprite_frames and animacion.sprite_frames.has_animation(anim) and animacion.animation != anim:
+			animacion.play(anim)
 	# Optimización: el cono (14 rayos) se recalcula cada 2 cuadros
 	_cuadro += 1
 	if _cuadro % 2 == 0:

@@ -38,7 +38,9 @@ var _listo := false
 
 func _ready() -> void:
 	size = get_viewport_rect().size
-	var datos: Dictionary = FINALES.get(Juego.final_tipo, FINALES["demo"])
+	var datos: Dictionary = FINALES.get(Juego.final_tipo, FINALES["demo"]).duplicate()
+	if Juego.final_tipo == "condenacion_sospecha" and not Estado.flag("piedra_escondida"):
+		datos.texto = "El diablo descubre el plan de Cantuña antes de que esconda la piedra.\nEl atrio está completo. El pacto se cumple."
 	Juego.final_tipo = ""
 
 	var fondo := ColorRect.new()
@@ -51,17 +53,17 @@ func _ready() -> void:
 	t.size = Vector2(size.x, 50)
 	t.position.y = 100
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t.add_theme_font_size_override("font_size", 31)
+	t.add_theme_font_size_override("font_size", 27)
 	t.add_theme_color_override("font_color", datos.color)
 	add_child(t)
 
 	var d := Label.new()
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	d.add_theme_font_size_override("font_size", 16)
+	d.add_theme_font_size_override("font_size", 18)
 	d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	d.text = datos.texto
-	d.position = Vector2(38, 161)
-	d.size = Vector2(size.x - 76, 96)
+	d.position = Vector2(48, 161)
+	d.size = Vector2(size.x - 96, 96)
 	add_child(d)
 
 	var stats := Label.new()
@@ -69,7 +71,7 @@ func _ready() -> void:
 	stats.size = Vector2(size.x, 20)
 	stats.position.y = 250
 	stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	stats.add_theme_font_size_override("font_size", 14)
+	stats.add_theme_font_size_override("font_size", 18)
 	stats.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6))
 	add_child(stats)
 
@@ -78,7 +80,7 @@ func _ready() -> void:
 	p.size = Vector2(size.x, 20)
 	p.position.y = 300
 	p.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	p.add_theme_font_size_override("font_size", 14)
+	p.add_theme_font_size_override("font_size", 18)
 	add_child(p)
 	var seg := (Time.get_ticks_msec() - Estado.tiempo_inicio) / 1000
 	stats.text += "   Tiempo: %d:%02d" % [seg / 60, seg % 60]
@@ -98,10 +100,10 @@ func _creditos(aviso: Label) -> void:
 	var c := Label.new()
 	c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	c.text = CREDITOS
-	c.size = Vector2(size.x - 62, 590)
-	c.position = Vector2(31, size.y)
+	c.size = Vector2(size.x - 96, 590)
+	c.position = Vector2(48, size.y)
 	c.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	c.add_theme_font_size_override("font_size", 16)
+	c.add_theme_font_size_override("font_size", 18)
 	c.add_theme_color_override("font_color", Color(0.9, 0.85, 0.75))
 	var fondo := ColorRect.new()
 	fondo.color = Color(0, 0, 0, 0)
@@ -113,7 +115,7 @@ func _creditos(aviso: Label) -> void:
 	t.tween_property(c, "position:y", -420.0, 18.0)
 	_listo = true
 	aviso.visible = true
-	aviso.position.y = size.y - 37
+	aviso.position.y = size.y - 54
 	move_child(aviso, -1)
 	await t.finished
 

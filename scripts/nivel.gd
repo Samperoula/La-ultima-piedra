@@ -10,14 +10,11 @@ var muestra_hud := true
 
 @onready var jugador: CharacterBody2D = $Jugador
 
-var volviendo_de_batalla := false
-
 func _ready() -> void:
 	jugador.poner_limites_camara(limites)
 	jugador.luz.enabled = oscuro
 	var retorno: Variant = Juego.consumir_posicion_retorno()
 	if retorno is Vector2:
-		volviendo_de_batalla = true
 		jugador.global_position = retorno
 	elif Estado.checkpoint.escena == Juego.escena_actual:
 		jugador.global_position = Estado.checkpoint.pos
@@ -34,14 +31,6 @@ func _ready() -> void:
 ## Sobrescribe esto en cada nivel para su lógica propia.
 func iniciar() -> void:
 	pass
-
-
-## Pone texturas a todas las paredes (pared.gd) dentro de "nodo".
-func aplicar_tema(nodo: Node, arriba: Texture2D, frente: Texture2D) -> void:
-	for h in nodo.get_children():
-		if h is StaticBody2D and h.get("tamano") != null:
-			h.textura_arriba = arriba
-			h.textura_frente = frente
 
 
 ## Marca el punto donde Cantuña revive si el diablo lo levanta.

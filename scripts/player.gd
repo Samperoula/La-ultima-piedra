@@ -3,7 +3,7 @@ extends CharacterBody2D
 const FACTOR_SIGILO := 0.4
 const RUIDO_MINIMO := 45.0
 
-@export var max_speed: float = 72.0   ## Más lento = más tensión (antes 100)
+@export var max_speed: float = 100.0
 @export var acceleration: float = 1500.0
 @export var friction: float = 4000.0
 

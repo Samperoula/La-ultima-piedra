@@ -48,4 +48,4 @@ func _draw() -> void:
 	var px := sin(t * 9.0) * 6.0
 	draw_line(Vector2(px, -8), Vector2(px + 4, -16), Color(0.95, 0.95, 0.95), 1.0)
 	if _alerta > 0.3:
-		draw_string(preload("res://resources/derivados/Minecraft_pixel_1px_spacing_es.res"), Vector2(-3, -36), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1, 0.8, 0.2))
+		draw_string(preload("res://resources/derivados/Minecraft_pixel_1px_spacing_es.res"), Vector2(-3, -36), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1, 0.8, 0.2))

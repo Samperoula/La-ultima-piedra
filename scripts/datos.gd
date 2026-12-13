@@ -5,10 +5,10 @@ extends Node
 # Rutas de escenas (cambiar aquí si se mueven archivos)
 const ESCENA_FINAL := "res://escenas/final.tscn"
 const NIVEL_1 := "res://escenas/niveles/nivel1_taller.tscn"
-const NIVEL_CALLES := "res://escenas/niveles/nivel_calles.tscn"
 const NIVEL_2 := "res://escenas/niveles/nivel2_cantera.tscn"
 const NIVEL_3 := "res://escenas/niveles/nivel3_criptas.tscn"
 const NIVEL_4 := "res://escenas/niveles/nivel4_atrio.tscn"
+const SOSPECHA_POR_PATRULLA := 8
 
 # ---------------- Combate en tiempo real ----------------
 # Todo el balance de las peleas está aquí. "dano" = Vida que quita el golpe.
@@ -38,6 +38,13 @@ const ENEMIGOS := {
 			"coletazo": {"forma": "circulo", "radio": 26.0, "aviso": 0.75, "dano": 15},
 		},
 	},
+	"latigo": {
+		"nombre": "Vigía con látigo", "vida": 40, "velocidad": 50.0, "vision": 80.0,
+		"ataques": {
+			"mordida": {"forma": "linea", "largo": 78.0, "ancho": 12.0, "aviso": 0.65, "dano": 18},
+			"coletazo": {"forma": "circulo", "radio": 26.0, "aviso": 0.75, "dano": 15},
+		},
+	},
 	"capataz": {
 		"nombre": "El Capataz", "piedras": 3, "velocidad": 46.0,
 		"ataques": {
@@ -54,19 +61,19 @@ const ENEMIGOS := {
 		"chispa_dano": 10,
 	},
 	"lucifer": {
-		"nombre": "Lucifer", "campanadas": 8, "segundos_por_campanada": 10.0,
+		"nombre": "El Diablo", "campanadas": 8, "segundos_por_campanada": 10.0,
 		"fuego_dano": 20, "susurro_alma": 10, "mirada_sospecha": 14, "garra_dano": 26,
 	},
 }
 
 # ---------------- Cláusulas del contrato ----------------
-# En la pelea final aparecen como páginas brillantes: recogerlas hace tambalear a Lucifer.
+# En la pelea final aparecen como páginas brillantes: recogerlas hace tambalear al Diablo.
 const CLAUSULA_TODA_PIEDRA := "TODA piedra debe estar en su lugar"
 const CLAUSULA_PRIMER_RAYO := "…al primer rayo del sol"
 const CLAUSULA_SI_Y_SOLO_SI := "Si y solo si se cumple todo"
 const PISTA_OBRERO := "El de la capa negra le teme a su propia palabra"
 
-# Frases de Lucifer y la cláusula que las desarma.
+# Frases del Diablo y la cláusula que las desarma.
 const FRASES_LUCIFER := [
 	{"frase": "La obra está completa.", "clausula": CLAUSULA_TODA_PIEDRA},
 	{"frase": "El plazo ya terminó. Es hora de pagar.", "clausula": CLAUSULA_PRIMER_RAYO},
@@ -82,7 +89,6 @@ const PERSONAJES := {
 	"Fraile": Color(0.45, 0.35, 0.25),
 	"Hombre elegante": Color(0.15, 0.1, 0.12),
 	"Diablo": Color(0.6, 0.05, 0.05),
-	"Lucifer": Color(0.35, 0.0, 0.02),
 	"Obrero": Color(0.5, 0.45, 0.4),
 	"Alma en pena": Color(0.55, 0.7, 0.9),
 	"Escribano": Color(0.3, 0.25, 0.35),

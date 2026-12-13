@@ -3,7 +3,8 @@ extends "res://scripts/nivel.gd"
 ## Orden: despertar → hablar con el fraile (carta) → mesa (puzzle de planos)
 ## → aparece el hombre elegante → firmar el pacto → salir por la puerta.
 
-const Puzzle := preload("res://scripts/ui/puzzle_planos.gd")
+const Puzzle := preload("res://escenas/ui/puzzle_planos.tscn")
+const DialogoDatos := preload("res://scripts/objetos/dialogo_datos.gd")
 
 @onready var fraile: Node2D = $Fraile
 @onready var hombre: Node2D = $HombreElegante
@@ -14,56 +15,80 @@ func iniciar() -> void:
 	hombre.hide()
 	$Mesa.interactuado.connect(_on_mesa)
 	$Salida.interactuado.connect(_on_salida)
-	$Fraile/Hablar.interactuado.connect(_on_fraile)
+	$Fraile/Hablar.activo = false
 	$Carta.visible = Estado.flag("carta")
 	$Carta.activo = $Carta.visible
-	if Estado.flag("carta"):
+	if Estado.flag("carta") or Estado.flag("pacto_firmado"):
 		fraile.queue_free()
-	if Estado.flag("pacto_firmado"):
-		oscuridad.color = Color(0.55, 0.5, 0.6)
+		jugador.position = $AlLevantarse.position
+		if Estado.flag("pacto_firmado"):
+			oscuridad.color = Color(0.55, 0.5, 0.6)
 		return
 	_despertar()
 
 
 func _despertar() -> void:
 	Juego.en_cinematica = true
-	var mascara: int = jugador.collision_mask
-	jugador.collision_mask = 0
+	jugador.hide()
+	jugador.set_physics_process(false)
 	await Juego.ambiente.capitulo("I · El taller", "Quito, 1574 · nueve de la noche")
+	await $Despertar.reproducir()
+	jugador.position = $AlLevantarse.position
+	jugador.set_physics_process(true)
+	jugador.show()
+	jugador.update_facing_direction(Vector2.RIGHT)
+	await $Puerta.abrir()
+	fraile.show()
+	await _caminar_fraile($Recibidor.position, $LugarDelFraile.position)
+	await $Puerta.cerrar()
+
 	await Juego.decir([
 		["Cantuña", "Achachay… (¡qué frío!) Me quedé dormido sobre la mesa. Y los planos del atrio, sin terminar."],
-		["", "Muévete con las FLECHAS o WASD. Interactúa con E, ENTER o Z."],
+		["", "Muévete con las FLECHAS o WASD. Interactúa con E, ENTER o Z. ESC = pausa y controles."],
 		["Fraile", "Ave María Purísima, Cantuña. Traigo un mensaje del convento… y no es bueno."],
 	])
-	var levantarse := create_tween()
-	jugador.set_physics_process(false)
-	jugador.update_facing_direction(Vector2.RIGHT)
-	jugador.update_animation(Vector2.RIGHT)
-	levantarse.tween_property(jugador, "position", $AlLevantarse.position, 0.27)
-	await levantarse.finished
-	jugador.collision_mask = mascara
-	jugador.set_physics_process(true)
-	jugador.update_animation(Vector2.ZERO)
+	var entrada := DialogoDatos.variante($Fraile/Hablar.dialogo_archivo)
+	await Juego.decir(entrada.get("lineas", []))
+	Estado.poner_flag("carta")
+	$Carta.show()
+	$Carta.activo = true
+
+	await $Puerta.abrir()
+	await _caminar_fraile($Recibidor.position, $Umbral.position)
+	fraile.queue_free()
+	await $Puerta.cerrar()
 	Juego.en_cinematica = false
 
 
-func _on_fraile(_id: String) -> void:
-	$Fraile/Hablar.activo = false
-	$Carta.show()
-	$Carta.activo = true
-	var t := create_tween()
-	t.tween_property(fraile, "modulate:a", 0.0, 0.6)
-	t.tween_callback(fraile.queue_free)
+func _caminar_fraile(paso: Vector2, destino: Vector2) -> void:
+	var animacion: AnimatedSprite2D = $Fraile/Animacion
+	animacion.play(&"caminar")
+	var caminar := create_tween()
+	caminar.tween_property(fraile, "position", paso, 0.36)
+	caminar.tween_property(fraile, "position", destino, 0.42)
+	await caminar.finished
+	animacion.play(&"idle")
 
 
 func _on_salida(_id: String) -> void:
 	if _buscando:
 		await Juego.decir([["Cantuña", "¡No pienso abrir esa puerta! Algo está tocando del otro lado…"]])
 		return
-	if Estado.flag("pacto_firmado"):
-		Juego.cambiar_escena(Datos.NIVEL_CALLES)
-	else:
+	if not Estado.flag("pacto_firmado"):
 		await Juego.decir([["Cantuña", "Todavía no. Sin los planos en orden no tengo nada que llevarles a los frailes."]])
+		return
+	Juego.en_cinematica = true
+	await $Puerta.abrir()
+	jugador.set_physics_process(false)
+	jugador.update_facing_direction(Vector2.UP)
+	jugador.update_animation(Vector2.UP)
+	var salir := create_tween()
+	salir.tween_property(jugador, "position", $Recibidor.position, 0.25)
+	salir.tween_property(jugador, "position", $Umbral.position, 0.27)
+	await salir.finished
+	jugador.hide()
+	await $Puerta.cerrar()
+	await Juego.cambiar_escena(Datos.NIVEL_2)
 
 
 func _on_mesa(_id: String) -> void:
@@ -71,10 +96,10 @@ func _on_mesa(_id: String) -> void:
 		await Juego.decir([["Cantuña", "Toda piedra… ¿y si falta una?"]])
 		return
 	if not Estado.flag("carta"):
-		await Juego.decir([["Cantuña", "Los planos del atrio, hechos pedazos… Primero veré qué quiere el fraile que espera en la puerta."]])
+		await Juego.decir([["Cantuña", "Los planos del atrio, hechos pedazos… Primero veré qué quiere el fraile."]])
 		return
 	Juego.en_cinematica = true
-	var puzzle := Puzzle.new()
+	var puzzle := Puzzle.instantiate()
 	Juego.contenedor.get_parent().add_child(puzzle)  # dentro de la pantalla, encima del nivel
 	await puzzle.resuelto
 	await Juego.decir([["Cantuña", "Ya están en orden… Cientos de piedras sin colocar. Ni con cien mitayos lo termino antes del alba."]])
@@ -125,7 +150,7 @@ func _pacto() -> void:
 		["Cantuña", "Ñuka shunku… (mi corazón) late como bombo de fiesta. ¿Qué hice?"],
 		["Cantuña", "Espera… «TODA piedra». Eso dijo él mismo."],
 		["Cantuña", "Si una sola piedra falta cuando salga el sol, el trato no se cumple. ¡Esa es mi salida!"],
-		["Cantuña", "Tengo que cruzar la ciudad hasta San Francisco, bajar a la cantera… y robarles una piedra."],
+		["Cantuña", "Tengo que bajar a la cantera, bajo los cimientos de San Francisco… y robarles una piedra."],
 		["", "Sal por la puerta junto al reloj."],
 	])
 

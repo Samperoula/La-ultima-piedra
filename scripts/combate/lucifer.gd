@@ -74,7 +74,7 @@ func empezar() -> void:
 	_activo = true
 	campanada = 0
 	_t_campanada = 0.0
-	Juego.hud.combate.mostrar_jefe("Lucifer", datos.campanadas, "CAMPANADAS", Color(1, 0.8, 0.3))
+	Juego.hud.combate.mostrar_jefe("El Diablo", datos.campanadas, "CAMPANADAS", Color(1, 0.8, 0.3))
 	Juego.hud.combate.actualizar_jefe(0)
 	Juego.hud.combate.avisar("¡Aguanta %d campanadas hasta el amanecer! Escóndete tras las columnas." % datos.campanadas, 4.0)
 

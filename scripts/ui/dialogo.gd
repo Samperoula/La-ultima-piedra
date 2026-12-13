@@ -1,106 +1,76 @@
 extends CanvasLayer
-## Reproducción y presentación de conversaciones. Los niveles deciden sus consecuencias.
+## Presenta conversaciones y elecciones. El contenido se abre en el marco de la TV.
 
 signal avanzar
 
-const VELOCIDAD := 37.0  ## Letras por segundo (más bajo = más lento)
-const RETRATOS := {
-	"Cantuña": [preload("res://resources/Export/Ui/dialogo/Cantuña perfil.png"), Rect2(6, 6, 52, 52)],
-	"Fraile": [preload("res://resources/Export/Ui/dialogo/Fraile perfil.png"), Rect2(6, 6, 52, 52)],
-	"Hombre elegante": [preload("res://resources/Export/Ui/dialogo/Diablo perfil.png"), Rect2(6, 6, 52, 52)],
-	"Diablo": [preload("res://resources/Export/Ui/dialogo/Diablo perfil.png"), Rect2(6, 6, 52, 52)],
-	"Lucifer": [preload("res://resources/Export/Ui/dialogo/Diablo perfil.png"), Rect2(6, 6, 52, 52)],
-	"Carta": [preload("res://resources/letter.png"), Rect2(0, 0, 16, 16)],
-	"Contrato": [preload("res://resources/letter.png"), Rect2(0, 0, 16, 16)],
-	"Obrero": [preload("res://resources/personajes/obrero.png"), Rect2(0, 0, 16, 16)],
-	"Capataz": [preload("res://resources/Export/Enemigo con latigo y cabeza/Enemigo con látigo y cabeza.png"), Rect2(0, 0, 16, 17)],
-	"Alma en pena": [preload("res://resources/personajes/alma.png"), Rect2(0, 0, 16, 16)],
-	"Escribano": [preload("res://resources/personajes/escribano.png"), Rect2(0, 0, 16, 16)],
+const MARCO := preload("res://resources/derivados/perfil_marco.png")
+const PERFILES := {
+	"Cantuña": preload("res://resources/Export/Ui/dialogo/Cantuña perfil.png"),
+	"Fraile": preload("res://resources/Export/Ui/dialogo/Fraile perfil.png"),
+	"Diablo": preload("res://resources/Export/Ui/dialogo/Diablo perfil.png"),
+	"Hombre elegante": preload("res://resources/Export/Ui/dialogo/Diablo perfil.png"),
+}
+const CARAS := {
+	"Obrero": preload("res://resources/personajes/obrero.png"),
+	"Capataz": preload("res://resources/derivados/capataz.png"),
+	"Alma en pena": preload("res://resources/personajes/alma.png"),
+	"Escribano": preload("res://resources/personajes/escribano.png"),
+	"Carta": preload("res://resources/letter.png"),
+	"Contrato": preload("res://resources/letter.png"),
 }
 
-var panel := Panel.new()
-var retrato := ColorRect.new()	
-var inicial := Label.new()
-var cara := TextureRect.new()
-var nombre := Label.new()
-var texto := Label.new()
-var indicador := Label.new()
-var opciones_caja := VBoxContainer.new()
+@export_range(5.0, 60.0, 1.0) var letras_por_segundo := 45.0
+
+@onready var perfil: Control = $Panel/Perfil
+@onready var retrato: TextureRect = $Panel/Perfil/Retrato
+@onready var cara: TextureRect = $Panel/Perfil/Cara
+@onready var nombre: Label = $Panel/Perfil/Nombre
+@onready var margen: MarginContainer = $Panel/Margen
+@onready var marco: TextureRect = $Panel/Marco
+@onready var texto: Label = $Panel/Margen/Contenido/Texto
+@onready var indicador: Label = $Panel/Margen/Contenido/Indicador
+@onready var opciones_panel: PanelContainer = $Panel/Opciones
+@onready var opciones_caja: VBoxContainer = $Panel/Opciones/Respuestas
+@onready var tecleo: AudioStreamPlayer = $Tecleo
+
 var _botones: Array[Button] = []
 var _activo := false
 var _escribiendo := false
 var _seleccion := 0
 
 
-func _ready() -> void:
-	layer = 60
-	hide()
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var estilo := StyleBoxFlat.new()
-	estilo.bg_color = Color(0.055, 0.043, 0.041, 0.97)
-	estilo.border_color = Color(0.66, 0.53, 0.32)
-	estilo.set_border_width_all(2)
-	estilo.set_corner_radius_all(4)
-	panel.add_theme_stylebox_override("panel", estilo)
-	add_child(panel)
-
-	retrato.position = Vector2(12, 14)
-	retrato.size = Vector2(46, 46)
-	retrato.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_child(retrato)
-	retrato.add_child(inicial)
-	inicial.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	inicial.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	inicial.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	inicial.add_theme_font_size_override("font_size", 18)
-	retrato.add_child(cara)
-	cara.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	cara.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	cara.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	cara.mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	nombre.add_theme_font_size_override("font_size", 18)
-	nombre.add_theme_color_override("font_color", Color(0.95, 0.77, 0.46))
-	panel.add_child(nombre)
-	texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	texto.add_theme_font_size_override("font_size", 18)
-	panel.add_child(texto)
-
-	opciones_caja.add_theme_constant_override("separation", 1)
-	panel.add_child(opciones_caja)
-
-	indicador.text = "E  »"
-	indicador.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	indicador.add_theme_font_size_override("font_size", 18)
-	indicador.add_theme_color_override("font_color", Color(0.8, 0.7, 0.52))
-	panel.add_child(indicador)
-
-
 func mostrar(lineas: Array) -> void:
-	await _abrir(0)
+	await _abrir()
 	for linea in lineas:
-		var datos := _linea(linea)
-		await _escribir(datos.hablante, datos.texto)
+		if linea is Dictionary:
+			await _escribir(str(linea.get("hablante", "")), str(linea.get("texto", "")))
+		elif linea is Array and linea.size() >= 2:
+			await _escribir(str(linea[0]), str(linea[1]))
+		else:
+			await _escribir("", str(linea))
 		await avanzar
 	cerrar()
 
 
 func preguntar(quien: String, contenido: String, opciones: Array) -> int:
-	await _abrir(opciones.size())
+	await _abrir()
 	await _escribir(quien, contenido)
 	_seleccion = 0
 	for i in opciones.size():
 		var boton := Button.new()
 		boton.text = str(opciones[i])
 		boton.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		boton.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		boton.focus_mode = Control.FOCUS_NONE
 		boton.flat = true
-		boton.add_theme_font_size_override("font_size", 18)
 		boton.mouse_entered.connect(_seleccionar.bind(i))
 		boton.pressed.connect(_elegir.bind(i))
 		opciones_caja.add_child(boton)
 		_botones.append(boton)
 	_seleccionar(0)
+	opciones_panel.size.y = 0.0
+	opciones_panel.show()
+	_ubicar_opciones()
 	indicador.hide()
 	await avanzar
 	var elegida := _seleccion
@@ -112,72 +82,103 @@ func cerrar() -> void:
 	Sonido.diablo_hablando = false
 	_activo = false
 	_escribiendo = false
+	tecleo.stop()
 	for boton in _botones:
 		opciones_caja.remove_child(boton)
 		boton.queue_free()
 	_botones.clear()
+	opciones_panel.hide()
 	hide()
 
 
-func _abrir(cantidad_opciones: int) -> void:
-	var pantalla := get_viewport().get_visible_rect().size
-	var ancho := pantalla.x - 36.0
-	var alto := 114.0
-	if cantidad_opciones > 0:
-		alto = 82.0 + 24.0 * cantidad_opciones
-	panel.size = Vector2(ancho, alto)
-	panel.position = Vector2(18, pantalla.y - alto - 18)
-	indicador.position = Vector2(ancho - 62.0, alto - 24.0)
-	indicador.size.x = 50.0
-	opciones_caja.position = Vector2(72.0, 77.0)
-	opciones_caja.size.x = ancho - 88.0
+func _abrir() -> void:
 	show()
 	await get_tree().process_frame
 	_activo = true
 
 
-func _linea(datos: Variant) -> Dictionary:
-	if datos is Dictionary:
-		return {"hablante": str(datos.get("hablante", "")), "texto": str(datos.get("texto", ""))}
-	if datos is Array and datos.size() >= 2:
-		return {"hablante": str(datos[0]), "texto": str(datos[1])}
-	return {"hablante": "", "texto": str(datos)}
-
-
 func _escribir(quien: String, contenido: String) -> void:
-	nombre.text = quien
-	var personaje := quien.split("  ·  ", true, 1)[0] if not quien.is_empty() else ""
-	Sonido.diablo_hablando = personaje in ["Diablo", "Lucifer", "Contrato"]
-	retrato.color = Datos.PERSONAJES.get(personaje, Datos.PERSONAJES[""])
-	retrato.visible = quien != ""
-	cara.visible = RETRATOS.has(personaje)
+	var personaje := quien.get_slice("  ·  ", 0)
+	Sonido.diablo_hablando = personaje in ["Diablo", "Contrato"]
+	perfil.visible = not personaje.is_empty()
+	nombre.text = personaje
+	retrato.texture = PERFILES.get(personaje, MARCO)
+	cara.visible = CARAS.has(personaje)
 	if cara.visible:
+		var imagen: Texture2D = CARAS[personaje]
 		var atlas := AtlasTexture.new()
-		atlas.atlas = RETRATOS[personaje][0]
-		atlas.region = RETRATOS[personaje][1]
+		atlas.atlas = imagen
+		atlas.region = Rect2(Vector2.ZERO, imagen.get_size().min(Vector2(24, 22)))
 		cara.texture = atlas
-		cara.modulate = Color(1, 0.75, 0.75) if quien == "Lucifer" else Color.WHITE
-	inicial.text = quien.substr(0, 1) if not cara.visible else ""
-	var x := 72.0 if quien != "" else 14.0
-	nombre.position = Vector2(x, 9)
-	texto.position = Vector2(x, 32 if quien != "" else 13)
-	texto.size.x = panel.size.x - x - 16.0
+		var region: Vector2 = atlas.region.size
+		var escala := floorf(minf(84.0 / region.x, 82.0 / region.y))
+		atlas.margin = Rect2(Vector2.ZERO, Vector2.ZERO)
+		cara.size = region * escala
+		cara.position = Vector2(64, 54) - (cara.size * 0.5).floor()
+
+	margen.offset_left = perfil.offset_right if perfil.visible else marco.size.x - margen.offset_right
+	texto.text = ""
+	await get_tree().process_frame
+	var paginas := _paginar(contenido)
+	for i in paginas.size():
+		await _escribir_pagina(paginas[i], personaje)
+		if i + 1 < paginas.size():
+			await avanzar
+
+
+func _paginar(contenido: String) -> Array[String]:
+	var fuente := texto.get_theme_font("font")
+	var tamano := texto.get_theme_font_size("font_size")
+	var parrafo := TextParagraph.new()
+	parrafo.width = texto.size.x
+	parrafo.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+	parrafo.add_string(contenido, fuente, tamano)
+	var paginas: Array[String] = []
+	var renglones := maxi(1, int(texto.size.y / (fuente.get_height(tamano) + texto.get_theme_constant("line_spacing"))))
+	for i in range(0, parrafo.get_line_count(), renglones):
+		var primera := parrafo.get_line_range(i).x
+		var ultima := parrafo.get_line_range(mini(i + renglones - 1, parrafo.get_line_count() - 1)).y
+		paginas.append(contenido.substr(primera, ultima - primera).strip_edges())
+	return paginas if not paginas.is_empty() else [contenido]
+
+
+func _escribir_pagina(contenido: String, personaje: String) -> void:
 	texto.text = contenido
-	texto.visible_ratio = 0.0
+	texto.visible_characters = 0
 	indicador.hide()
 	_escribiendo = true
-	var t := create_tween()
-	t.tween_property(texto, "visible_ratio", 1.0, maxf(contenido.length() / VELOCIDAD, 0.05))
-	var ultimo := 0
-	while _escribiendo and texto.visible_ratio < 1.0:
-		if texto.visible_characters - ultimo >= 3:
-			ultimo = texto.visible_characters
-			Sonido.tocar("texto", 0.75 if personaje in ["Diablo", "Lucifer", "Capataz"] else 1.0)
+	tecleo.pitch_scale = 0.9 if personaje in ["Diablo", "Capataz"] else 1.0
+	var limites := TextServerManager.get_primary_interface().string_get_character_breaks(contenido, "es")
+	var escritos := 0
+	var tiempo := 0.0
+	var intervalo := 1.0 / letras_por_segundo
+	while _escribiendo and escritos < limites.size():
 		await get_tree().process_frame
-	t.kill()
-	texto.visible_ratio = 1.0
+		if not _escribiendo or not can_process():
+			continue
+		tiempo += get_process_delta_time()
+		if tiempo < intervalo:
+			continue
+		tiempo = fmod(tiempo, intervalo)
+		var inicio := texto.visible_characters
+		var fin := limites[escritos]
+		texto.visible_characters = fin
+		escritos += 1
+		if not contenido.substr(inicio, fin - inicio).strip_edges().is_empty():
+			tecleo.play()
+	texto.visible_characters = -1
 	_escribiendo = false
 	indicador.show()
+
+
+func _ubicar_opciones() -> void:
+	var caja := $Panel/Opciones as Control
+	caja.position.y = -caja.size.y - 6.0
+
+
+func _ajustar_altura_opciones() -> void:
+	# Al repartir el ancho, Godot vuelve a calcular el alto de cada respuesta.
+	opciones_panel.set_deferred("size", Vector2(opciones_panel.size.x, 0.0))
 
 
 func _seleccionar(indice: int) -> void:
@@ -204,5 +205,6 @@ func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("aceptar"):
 		if _escribiendo:
 			_escribiendo = false
+			tecleo.stop()
 		else:
 			avanzar.emit()

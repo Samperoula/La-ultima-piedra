@@ -5,11 +5,20 @@
 [ext_resource type="PackedScene" uid="uid://br16k077w2e6d" path="res://escenas/player.tscn" id="3_p"]
 [ext_resource type="Texture2D" uid="uid://cxgf74blcjrs6" path="res://resources/Export/Nivel1/tortuga.final.pixel.png" id="3_wyw6d"]
 [ext_resource type="Script" uid="uid://cu8fan67spiy1" path="res://scripts/objetos/interactuable.gd" id="4_i"]
-[ext_resource type="Script" uid="uid://dxbtxfey56sl" path="res://scripts/objetos/figura.gd" id="5_f"]
-[ext_resource type="Texture2D" uid="uid://b7ejkd6ljmfr4" path="res://resources/personajes/fraile.png" id="6_f"]
-[ext_resource type="Texture2D" uid="uid://c0yrn7sr55p3f" path="res://resources/personajes/elegante.png" id="7_d"]
+[ext_resource type="SpriteFrames" path="res://resources/animaciones/diablo_mapa.tres" id="7_d"]
 [ext_resource type="Texture2D" uid="uid://biylxfggsn1so" path="res://resources/letter.png" id="8_c"]
-[ext_resource type="Texture2D" path="res://resources/letter.png" id="9_i"]
+[ext_resource type="Texture2D" path="res://resources/Export/Nivel1/Plano.png" id="9_i"]
+[ext_resource type="Shader" path="res://scripts/ui/contorno.gdshader" id="9_contorno"]
+
+[ext_resource type="PackedScene" path="res://escenas/objetos/despertar_cantuna.tscn" id="10_cama"]
+[ext_resource type="PackedScene" path="res://escenas/objetos/puerta_taller.tscn" id="11_puerta"]
+[ext_resource type="SpriteFrames" path="res://resources/animaciones/fraile_taller.tres" id="12_fraile"]
+[ext_resource type="Texture2D" path="res://resources/Export/Nivel1/cajonerachiquita.png" id="13_cajonera"]
+
+[sub_resource type="ShaderMaterial" id="ContornoPlanos"]
+shader = ExtResource("9_contorno")
+shader_parameter/color = Color(0.91, 0.79, 0.65, 1)
+shader_parameter/ampliar_bordes = true
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_wyw6d"]
 texture = ExtResource("3_8utd8")
@@ -223,7 +232,7 @@ texture = ExtResource("3_wyw6d")
 stretch_mode = 2
 
 [node name="Muebles(real)" type="TileMapLayer" parent="." unique_id=522477256]
-tile_map_data = PackedByteArray("AAAEAAQAAgAKAAIAAAAEAAUAAgAKAAMAAAAFAAQAAgALAAIAAAAFAAUAAgALAAMAAAAEAAgAAgAMAAIAAAAEAAkAAgAMAAMAAAAFAAgAAgANAAIAAAAFAAkAAgANAAMAAAAEAAYAAgASAAQAAAAEAAcAAgASAAUAAAAMAAcAAgAOAAUAAAANAAcAAgAPAAUAAAAOAAcAAgAMAAUAAAAKAAcAAgAKAAUAAAALAAcAAgALAAUAAAAOAAIAAgAOAAAAAAAOAAMAAgAOAAEAAAAKAAIAAgAKAAAAAAAKAAMAAgAKAAEAAAALAAIAAgALAAAAAAALAAMAAgALAAEAAAAHAAMAAgARAAAAAAAHAAQAAgARAAEAAAA=")
+tile_map_data = PackedByteArray("AAAEAAgAAgAMAAIAAAAEAAkAAgAMAAMAAAAFAAgAAgANAAIAAAAFAAkAAgANAAMAAAAEAAYAAgASAAQAAAAEAAcAAgASAAUAAAAMAAcAAgAOAAUAAAANAAcAAgAPAAUAAAAOAAcAAgAMAAUAAAAKAAcAAgAKAAUAAAALAAcAAgALAAUAAAAOAAIAAgAOAAAAAAAOAAMAAgAOAAEAAAAHAAMAAgARAAAAAAAHAAQAAgARAAEAAAA=")
 tile_set = SubResource("TileSet_1j6jb")
 
 [node name="ColisionesMuebles" type="StaticBody2D" parent="Muebles(real)" unique_id=1361187725]
@@ -252,11 +261,30 @@ polygon = PackedVector2Array(224, 98.8533, 240.207, 98.698, 240.129, 128, 224, 1
 [node name="Reloj" type="CollisionPolygon2D" parent="Muebles(real)/ColisionesMuebles" unique_id=1507147195]
 polygon = PackedVector2Array(224, 34.2978, 226.143, 32, 237.559, 32, 240.763, 36.1863, 240.721, 41.8423, 239.501, 42.7854, 239.39, 64, 224.467, 64, 224.467, 43.562, 224, 42.2861)
 
+[node name="Despertar" parent="." instance=ExtResource("10_cama")]
+position = Vector2(63, 64)
+
+[node name="Puerta" parent="." instance=ExtResource("11_puerta")]
+position = Vector2(160, 37)
+
+[node name="Umbral" type="Marker2D" parent="."]
+position = Vector2(171, 62)
+
+[node name="Recibidor" type="Marker2D" parent="."]
+position = Vector2(171, 78)
+
+[node name="LugarDelFraile" type="Marker2D" parent="."]
+position = Vector2(191, 81)
+
+[node name="Cajonera" type="Sprite2D" parent="."]
+position = Vector2(140, 65)
+texture = ExtResource("13_cajonera")
+
 [node name="Inicio" type="Marker2D" parent="." unique_id=816506584]
 position = Vector2(78, 76)
 
 [node name="AlLevantarse" type="Marker2D" parent="." unique_id=2091421825]
-position = Vector2(101, 86)
+position = Vector2(98, 77)
 
 [node name="Jugador" parent="." unique_id=1114395026 instance=ExtResource("3_p")]
 position = Vector2(78, 76)
@@ -266,10 +294,15 @@ metadata/_edit_lock_ = true
 tile_map_data = PackedByteArray("AAAOAAYAAgAMAAQAAAAMAAUAAgAOAAMAAAAMAAYAAgAOAAQAAAANAAUAAgAPAAMAAAANAAYAAgAPAAQAAAAKAAYAAgAKAAQAAAALAAYAAgALAAQAAAA=")
 tile_set = SubResource("TileSet_1j6jb")
 
-[node name="Fraile" type="Node2D" parent="." unique_id=1599145748]
-position = Vector2(197, 80)
-script = ExtResource("5_f")
-textura = ExtResource("6_f")
+[node name="Fraile" type="Node2D" parent="."]
+visible = false
+position = Vector2(171, 62)
+
+[node name="Animacion" type="AnimatedSprite2D" parent="Fraile"]
+position = Vector2(0, -11)
+sprite_frames = ExtResource("12_fraile")
+animation = &"idle"
+autoplay = "idle"
 
 [node name="Hablar" type="Area2D" parent="Fraile" unique_id=1107416302]
 position = Vector2(0, -3)
@@ -280,11 +313,12 @@ pista = "Hablar"
 dialogo_archivo = "res://dialogos/fraile.json"
 lineas = PackedStringArray()
 
-[node name="HombreElegante" type="Node2D" parent="." unique_id=1030980921]
+[node name="HombreElegante" type="AnimatedSprite2D" parent="." unique_id=1030980921]
 position = Vector2(109, 109)
-script = ExtResource("5_f")
-textura = ExtResource("7_d")
-solido = false
+offset = Vector2(0, -22.5)
+sprite_frames = ExtResource("7_d")
+animation = &"idle"
+autoplay = "idle"
 
 [node name="Mesa" type="Area2D" parent="." unique_id=703819725]
 position = Vector2(83, 143)
@@ -295,8 +329,8 @@ pista = "Planos"
 lineas = PackedStringArray()
 
 [node name="Planos" type="Sprite2D" parent="Mesa" unique_id=18384851]
+material = SubResource("ContornoPlanos")
 position = Vector2(0, -6)
-scale = Vector2(0.65, 0.65)
 texture = ExtResource("9_i")
 
 [node name="Carta" type="Area2D" parent="." unique_id=685335088]

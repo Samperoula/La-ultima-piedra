@@ -1,38 +1,73 @@
-# La Última Piedra
+# Puchukai Rumi · La Última Piedra
 
-Acción en tiempo real, terror y sigilo en el Quito de 1574. Basado en la leyenda de Cantuña. PyWeekend 19 · ESPOL.
+RPG de acción y terror basado en la **leyenda de Cantuña** (Quito, 1574). PyWeekend 19 · ESPOL.
+Motor: **Godot 4.7** (GDScript, renderer Compatibility para web). Duración: unos 10–12 minutos.
 
-## Ejecutar
+**Jugar en el navegador:** https://samperoula.github.io/goooooo/
 
-Abre `project.godot` con Godot 4.7 y ejecuta el proyecto. La escena `escenas/main.tscn` contiene el televisor y un SubViewport de 640×360. Las transiciones de nivel usan `Juego.cambiar_escena()` para conservar el marco, la HUD y la caja de diálogo.
+## La leyenda
 
-| Acción | Teclado | Mando |
-| --- | --- | --- |
-| Moverse / elegir respuestas | WASD o flechas | Cruceta o stick |
-| Orar | J | X |
-| Parry / rechazar respuesta | K | A |
-| Farol / agua bendita | L, toque o mantener 0,45 s | Y |
-| Interactuar / confirmar | E | B |
+Cantuña debe terminar el atrio de San Francisco antes del amanecer. Desesperado, firma un pacto con
+el diablo: sus demonios construirán la obra a cambio de su alma… si **toda piedra** está en su lugar.
+Cantuña roba una piedra, la esconde y sobrevive hasta el primer rayo del sol.
 
-El personaje conserva las ocho direcciones, las hojas de animación y los valores de velocidad (100), aceleración (1500) y fricción (4000) de `goooooo (2).zip`. El modo de ocho botones del documento es el predeterminado. Para probar el dash del prototipo, activa **Habilitar dash** en `escenas/player.tscn`. se acciona con Shift o RB y conserva el impulso, la recuperación y el enfriamiento del ZIP.
+## Controles
 
-## Editar el juego
+| Tecla | Acción |
+|---|---|
+| Flechas / WASD | Moverse |
+| Shift | Caminar en sigilo (te ven menos) |
+| E / Enter / Z | Hablar, revisar, cortar cuerdas, avanzar diálogos |
+| **J** | **Orar**: golpe de luz (el 3.º seguido pega doble) |
+| **K** | **Farol**: destello que aturde (gasta aceite) |
+| **L** | **Agua bendita**: frasco que explota |
+| **Espacio** | **Rodar**: invulnerable mientras ruedas. Rueda justo antes del golpe = esquiva perfecta |
+| ESC / P | Pausa y lista de controles |
+| F11 | Pantalla completa |
+| Perilla de la TV | Volumen y ajustes del efecto CRT |
 
-- **Combate.** Reutiliza `escenas/enemigo_mapa.tscn` y asigna uno de los perfiles de `resources/combate/` en el Inspector. Cada ataque del perfil configura forma, duración del aviso, alcance, daño, sonido y si admite parry. Ajusta las ventanas compartidas y el combo en `scripts/player.gd`. Los jefes usan el mismo sistema con objetivos de escena.
-- **Interacciones.** Usa `scripts/objetos/interactuable.gd` en un Area2D. El Inspector permite editar el radio, el aviso y las líneas simples. Conecta `interactuado` cuando la interacción deba cambiar el progreso o abrir una decisión. Los puntos del Capataz se mueven en el grupo `Piedras` de la cantera.
-- **Diálogos.** Edita los JSON de `resources/dialogos/`. Cada entrada tiene un ID estable. `lineas` contiene pares `[personaje, texto]`. `Juego.hablar(id)` puede encadenar otra entrada con `siguiente`. Para una elección, usa `quien`, `texto` y `opciones`. Cada opción contiene `texto`, un `valor` estable y, opcionalmente, `siguiente`. `rechazo` indica el índice de la opción que selecciona K o que se ejecuta al expirar un temporizador. Mantén los valores al reordenar las opciones y ajusta el índice de rechazo. Los efectos de cada decisión se aplican en el nivel que llama a `Juego.elegir(id)`.
-- **Arte.** Los PNG del prototipo están en `resources/referencia/`. El juego usa sus hojas de Cantuña, televisor, suelo, cama, escritorio, retratos y carta. Los bocetos y las variantes restantes de esa carpeta quedan disponibles para edición. La carpeta `stolen/` del ZIP contiene dos hojas de procedencia sin identificar en los adjuntos y quedó fuera del proyecto. Consulta el [inventario de PNG](resources/reemplazos/README.md) para reemplazar los recursos provisionales.
-- **Estado.** El autoload `Estado` conserva recursos, decisiones, páginas del contrato y puntos de control. El HUD reacciona a su señal `cambio`. La secuencia usa taller → cantera → criptas → atrio, con tres altares y cuatro finales.
+## Cómo se juega
 
-## Exportar y probar
+- **Combate en tiempo real con aviso:** antes de cada ataque el suelo se marca en rojo. Sal de la marca o rueda.
+- **Vida, Alma y Sospecha:** si la Vida llega a 0, el diablo te revive… cobrándote Alma. Aceptar su ayuda
+  cuesta Alma y sube la Sospecha. Si el Alma llega a 0 o la Sospecha a 100, el pacto se cumple.
+- **Nivel 1 · El taller:** Cantuña despierta, el fraile trae la carta, el puzzle de los planos y el pacto. Luego las velas se apagan y hay que encontrar a tientas el farol, el rosario y el agua bendita mientras algo golpea la puerta.
+- **Nivel 2 · La cantera:** demonios cargadores (pelea o sigilo) y el jefe **El Capataz**: es de piedra,
+  hay que atraerlo bajo las piedras colgantes, aturdirlo y cortar la cuerda.
+- **Nivel 3 · Las criptas:** laberinto de sigilo. Las almas en pena no se matan: se calman con luz.
+- **Nivel 4 · El atrio:** escapar de la mirada del diablo y el jefe final **El Diablo**: sobrevivir 8 campanadas
+  entre fuego, zarpazos, susurros y su mirada, usando los muretes y las páginas del contrato.
+- **El engaño:** al esconder la piedra eliges cómo protegerla: bendecir el escondite (el diablo no la encuentra la primera vez que sospecha todo) o dejar un rastro falso (el diablo busca en otro lado y vigila peor el atrio).
+- **El diablo te recuerda:** comenta tus muertes, las ofertas que aceptaste o rechazaste, lo que hiciste con el obrero y cómo escondiste la piedra.
+- **4 finales:** Salvación, dos Condenaciones y La verdad oculta.
 
-Usa el preset **Web** con Thread Support desactivado. Para compilar sin sobrescribir los archivos de la raíz:
+## Estructura del proyecto
 
-```sh
-mkdir -p /tmp/la-ultima-piedra-web
-godot --headless --path . --import
-godot --headless --path . --export-release Web /tmp/la-ultima-piedra-web/index.html
-python3 -m http.server 3000 --directory /tmp/la-ultima-piedra-web
+```
+escenas/testmenu.tscn        La TV: el juego corre dentro de un SubViewport
+escenas/niveles/             Los 4 niveles
+scripts/datos.gd             Balance del combate (daños, avisos, velocidades) → ajustar aquí
+scripts/estado.gd            Vida, Alma, Sospecha, herramientas y decisiones
+scripts/combate/             Combate en tiempo real:
+  habilidades.gd               Orar, farol y agua bendita de Cantuña
+  telegrafo.gd                 La marca roja que avisa cada ataque
+  enemigo_base.gd              Base de los enemigos (vida, aturdirse, morir)
+  cargador.gd / capataz.gd     Demonio cargador y jefe Capataz
+  alma_hostil.gd               Almas en pena que se calman con luz
+  lucifer.gd                   Jefe final (8 campanadas)
+scripts/ui/hud_combate.gd    Habilidades, barra del jefe y avisos
 ```
 
-La exportación incluye los catálogos de diálogo. En pruebas de juego, comprueba los tres resultados de defensa, los costos de las ofertas, la recogida y el escondite de la piedra, y las seis campanadas. El presupuesto del diseño es de 14 minutos y se verifica jugando de principio a fin con personas que no conozcan el juego.
+## Integrantes
+
+- (nombre) — Programación
+- (nombre) — Mecánicas
+- (nombre) — Arte
+- (nombre) — Historia y audio
+
+## Créditos y licencias
+
+- Arte pixel, personajes y TV: hechos por el equipo (Aseprite).
+- Música y efectos: (indicar autor y licencia de cada archivo de `sonidos/`).
+- Fuente: "Minecraft" de Idrees Hassan (https://github.com/IdreesInc/Minecraft-Font), licencia SIL Open Font License 1.1. Fan-made: no es un archivo del juego Minecraft.
+- Código: licencia del repositorio (ver `LICENSE`).

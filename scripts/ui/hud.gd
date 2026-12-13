@@ -6,14 +6,15 @@ const BARRA_VIDA := preload("res://resources/Export/Ui/healthbar.png")
 
 var barras := {}
 var panel: PanelContainer
-var etiqueta_items := Label.new()
+var herramientas: HBoxContainer = preload("res://escenas/ui/herramientas.tscn").instantiate()
 var combate: Control  ## Habilidades, barra del jefe y avisos (hud_combate.gd)
 
 
 func _ready() -> void:
 	layer = 10
 	panel = PanelContainer.new()
-	panel.position = Vector2(18, 15)
+	# Margen de la máscara CRT con la abertura más estrecha.
+	panel.position = Vector2(48, 40)
 	var estilo := StyleBoxFlat.new()
 	estilo.bg_color = Color(0, 0, 0, 0.55)
 	estilo.set_corner_radius_all(3)
@@ -32,9 +33,7 @@ func _ready() -> void:
 	_crear_barra(caja, "alma", "ALMA", Color(0.55, 0.75, 1.0))
 	_crear_barra(caja, "sospecha", "SOSPECHA", Color(0.95, 0.65, 0.1))
 
-	etiqueta_items.add_theme_font_size_override("font_size", 12)
-	etiqueta_items.add_theme_color_override("font_color", Color(0.85, 0.8, 0.7))
-	caja.add_child(etiqueta_items)
+	caja.add_child(herramientas)
 
 	combate = preload("res://scripts/ui/hud_combate.gd").new()
 	add_child(combate)
@@ -58,7 +57,7 @@ func _crear_barra(padre: Node, id: String, texto: String, color: Color) -> void:
 		corazon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 		fila.add_child(corazon)
 		etiqueta.custom_minimum_size.x -= 13
-	etiqueta.add_theme_font_size_override("font_size", 12)
+	etiqueta.add_theme_font_size_override("font_size", 9)
 	fila.add_child(etiqueta)
 
 	var barra := ProgressBar.new()
@@ -78,7 +77,7 @@ func _crear_barra(padre: Node, id: String, texto: String, color: Color) -> void:
 
 	var numero := Label.new()
 	numero.custom_minimum_size.x = 24
-	numero.add_theme_font_size_override("font_size", 12)
+	numero.add_theme_font_size_override("font_size", 9)
 	fila.add_child(numero)
 	barras[id] = {"barra": barra, "numero": numero}
 
@@ -92,10 +91,10 @@ func actualizar() -> void:
 		barras[id].numero.text = str(valor)
 		if valor < anterior and id == "vida":
 			_sacudir(b)
-	if Estado.tiene_herramientas:
-		etiqueta_items.text = "Rosario %d" % Estado.rosario
-	else:
-		etiqueta_items.text = ""
+	herramientas.visible = Estado.tiene_herramientas
+	herramientas.get_node("Aceite/Cantidad").text = "×%d" % Estado.aceite
+	herramientas.get_node("AguaBendita/Cantidad").text = "×%d" % Estado.agua_bendita
+	herramientas.get_node("Rosario/Cantidad").text = "×%d" % Estado.rosario
 
 
 func _sacudir(nodo: Control) -> void:

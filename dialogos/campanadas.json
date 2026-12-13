@@ -2,7 +2,7 @@
   "mostrar_ronda": true,
   "turnos": [
     {
-      "hablante": "Lucifer",
+      "hablante": "Diablo",
       "texto": "Mira el atrio. Hice en una noche lo que tú no pudiste en un año.",
       "opciones": [
         {
@@ -20,7 +20,7 @@
           "sospecha": -8,
           "lineas": [
             {
-              "hablante": "Lucifer",
+              "hablante": "Diablo",
               "texto": "Recuerdas lo que firmaste. Yo también."
             }
           ]
@@ -29,7 +29,7 @@
       "sonido": "campana"
     },
     {
-      "hablante": "Lucifer",
+      "hablante": "Diablo",
       "texto": "Nadie distinguiría mi piedra de la tuya. ¿Qué importa cuál sea?",
       "opciones": [
         {
@@ -37,7 +37,7 @@
           "sospecha": 5,
           "lineas": [
             {
-              "hablante": "Lucifer",
+              "hablante": "Diablo",
               "texto": "Bien. No necesito que me contestes. (+5 Sospecha)"
             }
           ]
@@ -55,7 +55,7 @@
       "sonido": "campana"
     },
     {
-      "hablante": "Lucifer",
+      "hablante": "Diablo",
       "texto": "Dame un momento más. ¿Qué es un momento después de toda una noche?",
       "opciones": [
         {
@@ -73,7 +73,7 @@
           "sospecha": -10,
           "lineas": [
             {
-              "hablante": "Lucifer",
+              "hablante": "Diablo",
               "texto": "Un rayo. Así lo escribimos."
             }
           ]
@@ -82,7 +82,7 @@
       "sonido": "campana"
     },
     {
-      "hablante": "Lucifer",
+      "hablante": "Diablo",
       "texto": "El convento necesitaba un atrio. Eso fue lo que prometiste.",
       "opciones": [
         {
@@ -100,7 +100,7 @@
           "sospecha": -10,
           "lineas": [
             {
-              "hablante": "Lucifer",
+              "hablante": "Diablo",
               "texto": "Una condición que debí leer con más cuidado."
             }
           ]
@@ -109,7 +109,7 @@
       "sonido": "campana"
     },
     {
-      "hablante": "Lucifer",
+      "hablante": "Diablo",
       "texto": "Podría cambiar una frase y ahorrarnos esta espera.",
       "opciones": [
         {
@@ -127,7 +127,7 @@
           "sospecha": -8,
           "lineas": [
             {
-              "hablante": "Lucifer",
+              "hablante": "Diablo",
               "texto": "No necesito que un obrero me explique el peso de mi palabra."
             }
           ]
@@ -137,7 +137,7 @@
           "sospecha": 10,
           "lineas": [
             {
-              "hablante": "Lucifer",
+              "hablante": "Diablo",
               "texto": "Hasta tú dudas de lo que firmaste. (+10 Sospecha)"
             }
           ]
@@ -146,7 +146,7 @@
       "sonido": "campana"
     },
     {
-      "hablante": "Lucifer",
+      "hablante": "Diablo",
       "texto": "Ya se oye la última campana. Dime, Cantuña, ¿acabamos?",
       "opciones": [
         {

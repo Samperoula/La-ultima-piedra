@@ -1,6 +1,6 @@
 [gd_resource type="SpriteFrames" format=3 uid="uid://cm4o5eum6s0jg"]
 
-[ext_resource type="Texture2D" uid="uid://bnokbshohow0m" path="res://resources/Export/Enemigo/Enemigo.png" id="1_sheet"]
+[ext_resource type="Texture2D" uid="uid://byw4pswuo4kye" path="res://resources/Export/Enemigo/Enemigo .png" id="1_sheet"]
 [ext_resource type="Texture2D" uid="uid://rotwb0a3v0hy" path="res://resources/Export/Enemigo/Enemigo abajo.png" id="2_sheet"]
 [ext_resource type="Texture2D" uid="uid://r1ua0xtfon8b" path="res://resources/Export/Enemigo/Enemigo arriba.png" id="3_sheet"]
 [ext_resource type="Texture2D" uid="uid://bw0w5e3dm8tkg" path="res://resources/Export/Enemigo/Enemigo de lado.png" id="4_sheet"]

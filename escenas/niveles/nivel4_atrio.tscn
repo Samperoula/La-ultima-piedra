@@ -1,14 +1,95 @@
-[gd_scene format=3]
+[gd_scene format=4 uid="uid://dwtqh1il2ons1"]
 
-[ext_resource type="Script" path="res://scripts/niveles/nivel4_atrio.gd" id="1_n"]
-[ext_resource type="PackedScene" path="res://escenas/player.tscn" id="2_p"]
+[ext_resource type="Script" path="res://scripts/niveles/nivel4_atrio.gd" id="Nivel"]
+[ext_resource type="PackedScene" path="res://escenas/player.tscn" id="Jugador"]
+[ext_resource type="PackedScene" path="res://escenas/objetos/ambientacion_atrio.tscn" id="Ambientacion"]
+[ext_resource type="PackedScene" path="res://escenas/objetos/vigia.tscn" id="Vigia"]
+[ext_resource type="SpriteFrames" path="res://resources/animaciones/diablo_mapa.tres" id="DiabloFrames"]
+[ext_resource type="Script" path="res://scripts/objetos/interactuable.gd" id="Interaccion"]
+[ext_resource type="Script" path="res://scripts/objetos/altar.gd" id="Altar"]
+[ext_resource type="Texture2D" path="res://resources/Export/Nivel4/tileset.iglesia.png" id="Iglesia"]
 
-[node name="Nivel4_atrio" type="Node2D"]
-script = ExtResource("1_n")
-oscuro = false
+[sub_resource type="AtlasTexture" id="Hueco"]
+atlas = ExtResource("Iglesia")
+region = Rect2(260, 20, 16, 16)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Piedra"]
+atlas = ExtResource("Iglesia")
+region = Rect2(192, 176, 16, 16)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Pedestal"]
+atlas = ExtResource("Iglesia")
+region = Rect2(176, 96, 32, 32)
+filter_clip = true
+
+[node name="Nivel4_atrio" type="Node2D" unique_id=676329038]
+script = ExtResource("Nivel")
+limites = Rect2(-8, -233, 656, 469)
 ambiente = "atrio"
 
-[node name="Oscuridad" type="CanvasModulate" parent="."]
-color = Color(0.55, 0.42, 0.5, 1)
+[node name="Ambientacion" parent="." instance=ExtResource("Ambientacion")]
 
-[node name="Jugador" parent="." instance=ExtResource("2_p")]
+[node name="Oscuridad" type="CanvasModulate" parent="."]
+color = Color(0.77, 0.64, 0.70, 1)
+
+[node name="LimitesDelAtrio" type="StaticBody2D" parent="."]
+
+[node name="Perimetro" type="CollisionPolygon2D" parent="LimitesDelAtrio"]
+build_mode = 1
+polygon = PackedVector2Array(8, 5, 632, 5, 632, 160, 354, 160, 377, 222, 263, 222, 286, 160, 8, 160)
+
+[node name="MuretePoniente" type="CollisionPolygon2D" parent="LimitesDelAtrio"]
+polygon = PackedVector2Array(0, 83, 74, 83, 79, 88, 79, 103, 0, 103)
+
+[node name="MureteOriente" type="CollisionPolygon2D" parent="LimitesDelAtrio"]
+polygon = PackedVector2Array(640, 83, 566, 83, 561, 88, 561, 103, 640, 103)
+
+[node name="Inicio" type="Marker2D" parent="."]
+position = Vector2(320, 177)
+
+[node name="Jugador" parent="." instance=ExtResource("Jugador")]
+position = Vector2(320, 177)
+
+[node name="Altar" type="Area2D" parent="."]
+position = Vector2(260, 136)
+script = ExtResource("Altar")
+id = "altar3"
+radio = 18.0
+
+[node name="Base" type="Sprite2D" parent="Altar"]
+position = Vector2(0, -9)
+texture = SubResource("Pedestal")
+
+[node name="Hueco" type="Area2D" parent="."]
+position = Vector2(328, 40)
+script = ExtResource("Interaccion")
+radio = 16.0
+pista = "Sacar piedra"
+activo = false
+
+[node name="BaldosaVacia" type="Sprite2D" parent="Hueco"]
+texture = SubResource("Hueco")
+
+[node name="PiedraFalsa" type="Sprite2D" parent="Hueco"]
+visible = false
+modulate = Color(0.95, 0.75, 0.71, 1)
+texture = SubResource("Piedra")
+
+[node name="Diablo" parent="." instance=ExtResource("Vigia")]
+position = Vector2(209, 67)
+puntos = PackedVector2Array(0, 0, 224, 0, 224, 49, 22, 49)
+velocidad = 34.0
+pausa = 0.8
+alcance = 92.0
+angulo = 70.0
+color_cono = Color(1, 0.1, 0.05, 0.22)
+estilo = "diablo"
+
+[node name="Animacion" parent="Diablo" index="0"]
+position = Vector2(0, -22)
+sprite_frames = ExtResource("DiabloFrames")
+animation = &"idle"
+
+[editable path="Diablo"]

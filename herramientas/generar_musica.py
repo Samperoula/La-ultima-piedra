@@ -237,24 +237,6 @@ def taller():
     p.terminar('taller', 0.35, 1.0, 0.7)
 
 
-# ------------------------------------------------------------ 2b. CALLES DE QUITO (toque de ánimas)
-FRASE_CALLES = [('E5', 1.5), ('D5', 0.5), ('C5', 1), ('A4', 3), (None, 2), ('C5', 1), ('B4', 1), ('A4', 1), ('G4', 1.5), ('A4', 3.5), (None, 4)]
-def calles():
-    D = 48.0; p = Pista(D); negra = 60 / 50
-    p.poner(dron(['A1', 'E2'], D, 0.1), 0)
-    p.poner(viento(D, 0.14, 350), 0)
-    for t0 in (0.0, 16.0, 32.0):  # toque de ánimas: campana lenta y rajada
-        for k in range(3):
-            p.poner(campana_rota(hz('A2'), 6, 0.14), t0 + k * 3.2)
-    melodia(p, FRASE_CALLES, 6.0, negra, 0.16)
-    p.poner(quena_llora(hz('E5'), 3.5, 0.08, caida=4), 30.0)
-    for t0 in (12.0, 13.4, 40.0):  # perros que aúllan a lo lejos
-        p.poner(filtro(voz(hz('A4'), 2.2, 0.035, 'u', caida=4), 1400), t0)
-    for k in range(5):  # pasos de alguien que no se ve
-        p.poner(filtro(bombo(0.25, 0.12, 120), 900), 22.0 + k * 0.62)
-    p.poner(filtro(matraca(1.2, 0.1), 1200), 36.0)
-    p.terminar('calles', 0.45, 1.4, 0.68)
-
 # ------------------------------------------------------------ 3. CANTERA (latido de bombo, quena lejana)
 def cueva():
     D = 32.0; p = Pista(D)
@@ -426,7 +408,6 @@ FRASE_LUCIFER = [('D5', 1), ('Eb5', 1), ('D5', 0.5), ('A4', 0.5), ('Bb4', 2), ('
 
 def pesadas():
     pesada('taller', 40.0, 'D2', 'Ab2', FRASE_TALLER, 4.0, 1.0, 2.0)
-    pesada('calles', 48.0, 'A1', 'Eb2', FRASE_CALLES, 6.0, 60 / 50, 1.5)
     pesada('cueva', 32.0, 'A1', 'Bb1', None, 0, 1, 1.0)
     pesada('criptas', 40.0, 'D1', 'Ab1', [('D5', 2), ('Eb5', 2), (None, 2), ('A4', 2), ('Bb4', 3), (None, 3)], 3.0, 1.0, 1.25)
     pesada('atrio', 40.0, 'E1', 'Bb1', FRASE_ATRIO, 6.0, 1.0, 1.25)
@@ -436,9 +417,7 @@ def pesadas():
 import sys
 if len(sys.argv) > 1 and sys.argv[1] == 'pesadas':
     pesadas(); sys.exit(0)
-if len(sys.argv) > 1 and sys.argv[1] == 'calles':
-    calles(); pesada('calles', 48.0, 'A1', 'Eb2', FRASE_CALLES, 6.0, 60 / 50, 1.5); sys.exit(0)
 
-for f in (intro, taller, calles, cueva, criptas, atrio, batalla, lucifer, amanecer):
+for f in (intro, taller, cueva, criptas, atrio, batalla, lucifer, amanecer):
     f()
 pesadas()

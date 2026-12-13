@@ -29,6 +29,11 @@ func iniciar() -> void:
 
 
 func _al_ver_el_vigia(vigia: Node2D) -> void:
+	if vigia.hostil:
+		return
+	Estado.sospecha += Datos.SOSPECHA_POR_PATRULLA
+	if Juego.revisar_final():
+		return
 	vigia.volverse_hostil()
 
 
@@ -44,7 +49,7 @@ func _al_entrar_arena(cuerpo: Node2D) -> void:
 
 func _entrada() -> void:
 	Juego.en_cinematica = true
-	await Juego.ambiente.capitulo("III · La cantera", "Medianoche · bajo los cimientos de San Francisco")
+	await Juego.ambiente.capitulo("II · La cantera", "Medianoche · bajo los cimientos de San Francisco")
 	await Juego.decir([
 		["", "Medianoche. La cantera bajo los cimientos de San Francisco. Huele a azufre y a tierra mojada."],
 		["Cantuña", "Supaykuna… (demonios) cargando rumikuna, piedra tras piedra. Mi atrio… lo están levantando ellos."],

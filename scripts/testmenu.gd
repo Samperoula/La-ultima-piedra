@@ -1,6 +1,9 @@
 extends Control
 ## Enciende el tubo y conserva el juego dentro de la pantalla de la TV.
 
+const BRILLO_MIN := 0.65
+const BRILLO_MAX := 1.45
+
 @onready var pantalla: SubViewportContainer = $MarcoPantalla/screen_container
 @onready var viewport: SubViewport = pantalla.get_node("RPGViewport")
 @onready var tubo: ShaderMaterial = pantalla.material
@@ -8,6 +11,7 @@ extends Control
 @onready var texto: Label = prologo.get_node("Texto")
 @onready var boton: TextureButton = $tv_button
 @onready var estatica: AudioStreamPlayer = $Estatica
+@onready var _estatica_reposo: float = tubo.get_shader_parameter("estatica")
 
 var encendida := false
 var iniciada := false
@@ -20,9 +24,9 @@ func _ready() -> void:
 		viewport.get_node("Dialogo"), viewport.get_node("Fade"))
 	Juego.reinicio_solicitado.connect(_iniciar_partida)
 	boton.pressed.connect(_on_tv_button_pressed)
-	$Volumen.pressed.connect(_cambiar_volumen)
-	$Formato.pressed.connect(_pantalla_completa)
-	_actualizar_volumen()
+	$Volumen.inicializar(Sonido.volumen)
+	var brillo: float = tubo.get_shader_parameter("brillo")
+	$Brillo.inicializar(inverse_lerp(BRILLO_MIN, BRILLO_MAX, brillo) * 100.0)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -63,6 +67,7 @@ func _iniciar_partida() -> void:
 	prologo.show()
 	texto.modulate.a = 0.0
 	_apertura(0.0)
+	var ruido_prologo := maxf(0.035, _estatica_reposo)
 	tubo.set_shader_parameter("estatica", 1.0)
 	Sonido.tocar("encendido")
 	estatica.volume_db = -12.0
@@ -72,7 +77,7 @@ func _iniciar_partida() -> void:
 	encendido.tween_method(_apertura, 0.0, 0.27, 0.16)
 	encendido.tween_method(_apertura, 0.27, 1.0, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	encendido.tween_interval(1.9)
-	encendido.tween_method(_ruido, 1.0, 0.035, 0.47)
+	encendido.tween_method(_ruido, 1.0, ruido_prologo, 0.47)
 	encendido.parallel().tween_property(estatica, "volume_db", -48.0, 0.47)
 	await encendido.finished
 	estatica.stop()
@@ -81,9 +86,9 @@ func _iniciar_partida() -> void:
 	relato.tween_property(texto, "modulate:a", 1.0, 0.55)
 	relato.tween_interval(4.2)
 	relato.tween_property(texto, "modulate:a", 0.0, 0.85)
-	relato.parallel().tween_method(_ruido, 0.035, 0.0, 0.85)
+	relato.parallel().tween_method(_ruido, ruido_prologo, _estatica_reposo, 0.85)
 	await relato.finished
-	tubo.set_shader_parameter("estatica", 0.0)
+	tubo.set_shader_parameter("estatica", _estatica_reposo)
 	await Juego.fade.oscurecer(0.18)
 	prologo.hide()
 	Juego.en_cinematica = false
@@ -99,15 +104,12 @@ func _ruido(valor: float) -> void:
 	tubo.set_shader_parameter("estatica", valor)
 
 
-func _cambiar_volumen() -> void:
-	Sonido.volumen = (Sonido.volumen + 1) % 4
-	Sonido.aplicar_volumen()
-	_actualizar_volumen()
-	Sonido.tocar("seleccion")
+func _cambiar_volumen(valor: float) -> void:
+	Sonido.volumen = valor
 
 
-func _actualizar_volumen() -> void:
-	$Volumen.text = "VOL %d" % Sonido.volumen
+func _cambiar_brillo(valor: float) -> void:
+	tubo.set_shader_parameter("brillo", lerpf(BRILLO_MIN, BRILLO_MAX, valor / 100.0))
 
 
 func _pantalla_completa() -> void:
