@@ -25,6 +25,7 @@ Cantuña roba una piedra, la esconde y sobrevive hasta el primer rayo del sol.
 | ESC / P | Pausa y lista de controles |
 | F11 | Pantalla completa |
 | Perilla de la TV | Volumen y ajustes del efecto CRT |
+| ↑ ↑ ↓ ↓ ← → ← → B A | Menú de desarrollo (debug): estadísticas, editar valores, saltar a cualquier nivel o final |
 
 ## Cómo se juega
 

@@ -9,6 +9,7 @@ var dialogo: CanvasLayer
 var fade: CanvasLayer
 var ambiente: CanvasLayer   ## Viñeta, títulos de capítulo y sustos (ui/ambiente.gd)
 var pausa: CanvasLayer      ## Menú de pausa con controles (ui/pausa.gd)
+var devmenu: CanvasLayer    ## Menú de desarrollo: código Konami ↑↑↓↓←→←→ B A (ui/devmenu.gd)
 var escena_actual := ""
 var final_tipo := ""
 var bloqueado := false
@@ -35,6 +36,8 @@ func registrar(p_contenedor: Node, p_hud: CanvasLayer, p_dialogo: CanvasLayer, p
 	pantalla.add_child.call_deferred(ambiente)
 	pausa = preload("res://scripts/ui/pausa.gd").new()
 	pantalla.add_child.call_deferred(pausa)
+	devmenu = preload("res://scripts/ui/devmenu.gd").new()
+	pantalla.add_child.call_deferred(devmenu)
 
 
 func nueva_partida() -> void:
