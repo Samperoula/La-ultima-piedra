@@ -1,0 +1,189 @@
+[gd_scene format=3 uid="uid://dd72jjvbv4q8l"]
+
+[ext_resource type="Script" uid="uid://01qkiqb74e0p" path="res://scripts/testmenu.gd" id="1_menu"]
+[ext_resource type="Shader" uid="uid://sa3fqg8w3g2w" path="res://scripts/ui/crt.gdshader" id="2_crt"]
+[ext_resource type="Texture2D" uid="uid://dii3tuotjrgjo" path="res://resources/Export/Ui/Televisor.png" id="3_tv"]
+[ext_resource type="Texture2D" uid="uid://cmantlhoontv7" path="res://resources/Export/Ui/boton_normal.png" id="4_normal"]
+[ext_resource type="Texture2D" uid="uid://dnkqm2gba566e" path="res://resources/Export/Ui/boton_pressed.png" id="5_pressed"]
+[ext_resource type="Texture2D" uid="uid://c1a2vh40s7ahk" path="res://resources/Export/Ui/boton_hover.png" id="6_hover"]
+[ext_resource type="Script" uid="uid://deajb3766lrp7" path="res://scripts/ui/hud.gd" id="7_hud"]
+[ext_resource type="Script" uid="uid://cerc1g8ijvpjr" path="res://scripts/ui/dialogo.gd" id="8_dialogo"]
+[ext_resource type="Script" uid="uid://34u0x35vsh6k" path="res://scripts/ui/fade.gd" id="9_fade"]
+[ext_resource type="AudioStream" uid="uid://cv8xfh146icfu" path="res://resources/audio/estatica_encendido.wav" id="10_noise"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_crt"]
+shader = ExtResource("2_crt")
+shader_parameter/encendido = 0.0
+shader_parameter/estatica = 0.0
+shader_parameter/curvatura = 0.026
+shader_parameter/mascara_fosforo = 0.095
+shader_parameter/fuerza_barrido = 0.1
+
+[node name="TestMenu" type="Control" unique_id=17144606]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Fondo" type="ColorRect" parent="." unique_id=658500363]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="MarcoPantalla" type="MarginContainer" parent="." unique_id=455567993]
+clip_contents = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.085
+anchor_top = 0.13333333
+anchor_right = 0.6975
+anchor_bottom = 0.87777776
+mouse_filter = 2
+
+[node name="screen_container" type="SubViewportContainer" parent="MarcoPantalla" unique_id=1937981964]
+material = SubResource("ShaderMaterial_crt")
+layout_mode = 2
+stretch = true
+
+[node name="RPGViewport" type="SubViewport" parent="MarcoPantalla/screen_container" unique_id=1343869441]
+process_mode = 1
+handle_input_locally = false
+canvas_item_default_texture_filter = 0
+size = Vector2i(490, 402)
+render_target_update_mode = 4
+
+[node name="Escena" type="Node" parent="MarcoPantalla/screen_container/RPGViewport" unique_id=800084295]
+
+[node name="HUD" type="CanvasLayer" parent="MarcoPantalla/screen_container/RPGViewport" unique_id=246354205]
+visible = false
+script = ExtResource("7_hud")
+
+[node name="Dialogo" type="CanvasLayer" parent="MarcoPantalla/screen_container/RPGViewport" unique_id=1138690405]
+script = ExtResource("8_dialogo")
+
+[node name="Fade" type="CanvasLayer" parent="MarcoPantalla/screen_container/RPGViewport" unique_id=1419387078]
+script = ExtResource("9_fade")
+
+[node name="Prologo" type="Control" parent="MarcoPantalla/screen_container/RPGViewport" unique_id=1678936618]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Negro" type="ColorRect" parent="MarcoPantalla/screen_container/RPGViewport/Prologo" unique_id=20370266]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.02, 0.02, 0.02, 1)
+
+[node name="Texto" type="Label" parent="MarcoPantalla/screen_container/RPGViewport/Prologo" unique_id=333515939]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 52.0
+offset_right = -52.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.89, 0.87, 0.81, 1)
+theme_override_font_sizes/font_size = 18
+text = "- Quito, 1574 -
+Dicen que al atrio de San Francisco le falta una piedra…
+y que no fueron manos humanas las que lo levantaron."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Carcasa" type="MarginContainer" parent="." unique_id=2086112063]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+metadata/_edit_lock_ = true
+
+[node name="TextureRect" type="TextureRect" parent="Carcasa" unique_id=1146154129]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3_tv")
+expand_mode = 2
+stretch_mode = 5
+
+[node name="tv_button" type="TextureButton" parent="." unique_id=2130667441]
+layout_mode = 0
+offset_left = 670.0
+offset_top = 34.0
+offset_right = 766.0
+offset_bottom = 66.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("4_normal")
+texture_pressed = ExtResource("5_pressed")
+texture_hover = ExtResource("6_hover")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="LED" type="ColorRect" parent="." unique_id=2032121338]
+visible = false
+layout_mode = 0
+offset_left = 647.0
+offset_top = 46.0
+offset_right = 653.0
+offset_bottom = 52.0
+mouse_filter = 2
+color = Color(0.91, 0.26, 0.16, 1)
+
+[node name="Volumen" type="Button" parent="." unique_id=857053122]
+layout_mode = 0
+offset_left = 678.0
+offset_top = 108.0
+offset_right = 758.0
+offset_bottom = 188.0
+tooltip_text = "Cambiar volumen"
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.16, 0.14, 0.13, 1)
+theme_override_colors/font_pressed_color = Color(0.16, 0.14, 0.13, 1)
+theme_override_colors/font_hover_color = Color(0.05, 0.05, 0.05, 1)
+theme_override_font_sizes/font_size = 18
+text = "VOL 2"
+flat = true
+
+[node name="Formato" type="Button" parent="." unique_id=677352707]
+layout_mode = 0
+offset_left = 678.0
+offset_top = 213.0
+offset_right = 758.0
+offset_bottom = 292.0
+tooltip_text = "Pantalla completa"
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.16, 0.14, 0.13, 1)
+theme_override_colors/font_pressed_color = Color(0.16, 0.14, 0.13, 1)
+theme_override_colors/font_hover_color = Color(0.05, 0.05, 0.05, 1)
+theme_override_font_sizes/font_size = 18
+text = "F11"
+flat = true
+
+[node name="Estatica" type="AudioStreamPlayer" parent="." unique_id=491683158]
+stream = ExtResource("10_noise")
+volume_db = -12.0

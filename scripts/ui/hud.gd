@@ -2,16 +2,18 @@ extends CanvasLayer
 ## Las 3 barras (Vida, Alma, Sospecha) y las herramientas.
 ## Se actualiza sola con la señal Estado.cambio.
 
+const BARRA_VIDA := preload("res://resources/Export/Ui/healthbar.png")
+
 var barras := {}
 var panel: PanelContainer
 var etiqueta_items := Label.new()
-var objetivo := Label.new()
+var combate: Control  ## Habilidades, barra del jefe y avisos (hud_combate.gd)
 
 
 func _ready() -> void:
 	layer = 10
 	panel = PanelContainer.new()
-	panel.position = Vector2(16, 12)
+	panel.position = Vector2(18, 15)
 	var estilo := StyleBoxFlat.new()
 	estilo.bg_color = Color(0, 0, 0, 0.55)
 	estilo.set_corner_radius_all(3)
@@ -30,11 +32,12 @@ func _ready() -> void:
 	_crear_barra(caja, "alma", "ALMA", Color(0.55, 0.75, 1.0))
 	_crear_barra(caja, "sospecha", "SOSPECHA", Color(0.95, 0.65, 0.1))
 
-	etiqueta_items.add_theme_font_size_override("font_size", 10)
+	etiqueta_items.add_theme_font_size_override("font_size", 12)
 	etiqueta_items.add_theme_color_override("font_color", Color(0.85, 0.8, 0.7))
 	caja.add_child(etiqueta_items)
-	objetivo.add_theme_font_size_override("font_size", 10)
-	caja.add_child(objetivo)
+
+	combate = preload("res://scripts/ui/hud_combate.gd").new()
+	add_child(combate)
 
 	Estado.cambio.connect(actualizar)
 	actualizar()
@@ -45,12 +48,21 @@ func _crear_barra(padre: Node, id: String, texto: String, color: Color) -> void:
 	padre.add_child(fila)
 	var etiqueta := Label.new()
 	etiqueta.text = texto
-	etiqueta.custom_minimum_size.x = 58
-	etiqueta.add_theme_font_size_override("font_size", 10)
+	etiqueta.custom_minimum_size.x = 64
+	if id == "vida":
+		var fotograma := AtlasTexture.new()
+		fotograma.atlas = BARRA_VIDA
+		fotograma.region = Rect2(0, 1, 9, 12)
+		var corazon := TextureRect.new()
+		corazon.texture = fotograma
+		corazon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		fila.add_child(corazon)
+		etiqueta.custom_minimum_size.x -= 13
+	etiqueta.add_theme_font_size_override("font_size", 12)
 	fila.add_child(etiqueta)
 
 	var barra := ProgressBar.new()
-	barra.custom_minimum_size = Vector2(90, 9)
+	barra.custom_minimum_size = Vector2(76, 9)
 	barra.max_value = 100
 	barra.show_percentage = false
 	var fondo := StyleBoxFlat.new()
@@ -66,13 +78,12 @@ func _crear_barra(padre: Node, id: String, texto: String, color: Color) -> void:
 
 	var numero := Label.new()
 	numero.custom_minimum_size.x = 24
-	numero.add_theme_font_size_override("font_size", 10)
+	numero.add_theme_font_size_override("font_size", 12)
 	fila.add_child(numero)
 	barras[id] = {"barra": barra, "numero": numero}
 
 
 func actualizar() -> void:
-	objetivo.text = Estado.objetivo_actual()
 	for id in barras:
 		var valor: int = Estado.get(id)
 		var b: ProgressBar = barras[id].barra
@@ -82,7 +93,7 @@ func actualizar() -> void:
 		if valor < anterior and id == "vida":
 			_sacudir(b)
 	if Estado.tiene_herramientas:
-		etiqueta_items.text = "Aceite %d   Agua bendita %d   Rosario %d" % [Estado.aceite, Estado.agua_bendita, Estado.rosario]
+		etiqueta_items.text = "Rosario %d" % Estado.rosario
 	else:
 		etiqueta_items.text = ""
 
@@ -107,22 +118,3 @@ func _process(_delta: float) -> void:
 		if panel.get_rect().grow(16).has_point(p):
 			objetivo = 0.25
 	panel.modulate.a = move_toward(panel.modulate.a, objetivo, 0.08)
-
-var _aviso: Label
-var _aviso_tween: Tween
-
-func avisar(mensaje: String) -> void:
-	if _aviso == null:
-		_aviso = Label.new()
-		_aviso.position = Vector2(190, 18)
-		_aviso.size.x = 260
-		_aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_aviso.add_theme_constant_override("outline_size", 5)
-		add_child(_aviso)
-	if _aviso_tween:
-		_aviso_tween.kill()
-	_aviso.text = mensaje
-	_aviso.modulate.a = 1
-	_aviso_tween = create_tween()
-	_aviso_tween.tween_interval(1.1)
-	_aviso_tween.tween_property(_aviso, "modulate:a", 0.0, 0.45)

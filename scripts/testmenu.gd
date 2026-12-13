@@ -1,0 +1,117 @@
+extends Control
+## Enciende el tubo y conserva el juego dentro de la pantalla de la TV.
+
+@onready var pantalla: SubViewportContainer = $MarcoPantalla/screen_container
+@onready var viewport: SubViewport = pantalla.get_node("RPGViewport")
+@onready var tubo: ShaderMaterial = pantalla.material
+@onready var prologo: Control = viewport.get_node("Prologo")
+@onready var texto: Label = prologo.get_node("Texto")
+@onready var boton: TextureButton = $tv_button
+@onready var estatica: AudioStreamPlayer = $Estatica
+
+var encendida := false
+var iniciada := false
+var _apertura_actual := 0.0
+var _inicio_pausa := 0
+
+
+func _ready() -> void:
+	Juego.registrar(viewport.get_node("Escena"), viewport.get_node("HUD"),
+		viewport.get_node("Dialogo"), viewport.get_node("Fade"))
+	Juego.reinicio_solicitado.connect(_iniciar_partida)
+	boton.pressed.connect(_on_tv_button_pressed)
+	$Volumen.pressed.connect(_cambiar_volumen)
+	$Formato.pressed.connect(_pantalla_completa)
+	_actualizar_volumen()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pantalla_completa"):
+		get_viewport().set_input_as_handled()
+		_pantalla_completa()
+	elif not iniciada and event.is_action_pressed("aceptar") and not event.is_echo():
+		get_viewport().set_input_as_handled()
+		_on_tv_button_pressed()
+
+
+func _on_tv_button_pressed() -> void:
+	if not iniciada:
+		iniciada = true
+		encendida = true
+		_iniciar_partida()
+		return
+
+	encendida = not encendida
+	get_tree().paused = not encendida
+	Sonido.pausar(not encendida)
+	if estatica.playing:
+		estatica.stream_paused = not encendida
+	$LED.visible = encendida
+	boton.tooltip_text = "Apagar TV" if encendida else "Encender TV"
+	tubo.set_shader_parameter("encendido", _apertura_actual if encendida else 0.0)
+	if encendida:
+		Estado.tiempo_inicio += Time.get_ticks_msec() - _inicio_pausa
+	else:
+		_inicio_pausa = Time.get_ticks_msec()
+
+
+func _iniciar_partida() -> void:
+	$LED.show()
+	boton.tooltip_text = "Apagar TV"
+	Juego.en_cinematica = true
+	Juego.limpiar_partida()
+	prologo.show()
+	texto.modulate.a = 0.0
+	_apertura(0.0)
+	tubo.set_shader_parameter("estatica", 1.0)
+	Sonido.tocar("encendido")
+	estatica.volume_db = -12.0
+	estatica.play()
+
+	var encendido := get_tree().create_tween().bind_node(viewport)
+	encendido.tween_method(_apertura, 0.0, 0.27, 0.16)
+	encendido.tween_method(_apertura, 0.27, 1.0, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	encendido.tween_interval(1.9)
+	encendido.tween_method(_ruido, 1.0, 0.035, 0.47)
+	encendido.parallel().tween_property(estatica, "volume_db", -48.0, 0.47)
+	await encendido.finished
+	estatica.stop()
+
+	var relato := get_tree().create_tween().bind_node(viewport)
+	relato.tween_property(texto, "modulate:a", 1.0, 0.55)
+	relato.tween_interval(4.2)
+	relato.tween_property(texto, "modulate:a", 0.0, 0.85)
+	relato.parallel().tween_method(_ruido, 0.035, 0.0, 0.85)
+	await relato.finished
+	tubo.set_shader_parameter("estatica", 0.0)
+	await Juego.fade.oscurecer(0.18)
+	prologo.hide()
+	Juego.en_cinematica = false
+	await Juego.cambiar_escena(Datos.NIVEL_1)
+
+
+func _apertura(valor: float) -> void:
+	_apertura_actual = valor
+	tubo.set_shader_parameter("encendido", valor if encendida else 0.0)
+
+
+func _ruido(valor: float) -> void:
+	tubo.set_shader_parameter("estatica", valor)
+
+
+func _cambiar_volumen() -> void:
+	Sonido.volumen = (Sonido.volumen + 1) % 4
+	Sonido.aplicar_volumen()
+	_actualizar_volumen()
+	Sonido.tocar("seleccion")
+
+
+func _actualizar_volumen() -> void:
+	$Volumen.text = "VOL %d" % Sonido.volumen
+
+
+func _pantalla_completa() -> void:
+	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	else:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)

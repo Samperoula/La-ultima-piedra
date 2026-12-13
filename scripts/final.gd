@@ -6,7 +6,7 @@ var muestra_hud := false
 const FINALES := {
 	"condenacion_alma": {
 		"titulo": "CONDENACIÓN",
-		"texto": "«Me pagaste antes de tiempo.»\nCantuña se convierte en un demonio cargador más.",
+		"texto": "«Me pagaste antes de tiempo.»\nDesde esa noche, un cargador más acarrea piedras bajo San Francisco. Dicen que llora en kichwa.",
 		"color": Color(0.8, 0.1, 0.1),
 	},
 	"condenacion_sospecha": {
@@ -22,7 +22,7 @@ const FINALES := {
 	},
 	"verdad_oculta": {
 		"titulo": "LA VERDAD OCULTA",
-		"texto": "El fraile que trajo la carta aquella noche… era el diablo.\nÉl puso el plazo imposible. Pero falta una piedra, y así se quedará.",
+		"texto": "El fraile que trajo la carta aquella noche… era el diablo.\nÉl mismo puso el plazo imposible para cazar un alma desesperada.\nPero falta una piedra, y así se quedará.",
 		"color": Color(1, 0.6, 0.3),
 		"creditos": true,
 	},
@@ -37,7 +37,7 @@ var _listo := false
 
 
 func _ready() -> void:
-	size = Vector2(640, 360)
+	size = get_viewport_rect().size
 	var datos: Dictionary = FINALES.get(Juego.final_tipo, FINALES["demo"])
 	Juego.final_tipo = ""
 
@@ -48,58 +48,60 @@ func _ready() -> void:
 
 	var t := Label.new()
 	t.text = datos.titulo
-	t.size = Vector2(640, 50)
+	t.size = Vector2(size.x, 50)
 	t.position.y = 100
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t.add_theme_font_size_override("font_size", 36)
+	t.add_theme_font_size_override("font_size", 31)
 	t.add_theme_color_override("font_color", datos.color)
 	add_child(t)
 
 	var d := Label.new()
-	d.text = datos.texto
-	d.size = Vector2(560, 80)
-	d.position = Vector2(40, 165)
-	d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	d.add_theme_font_size_override("font_size", 13)
+	d.add_theme_font_size_override("font_size", 16)
+	d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	d.text = datos.texto
+	d.position = Vector2(38, 161)
+	d.size = Vector2(size.x - 76, 96)
 	add_child(d)
 
 	var stats := Label.new()
 	stats.text = "Alma: %d   Sospecha: %d" % [Estado.alma, Estado.sospecha]
-	stats.size = Vector2(640, 20)
+	stats.size = Vector2(size.x, 20)
 	stats.position.y = 250
 	stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	stats.add_theme_font_size_override("font_size", 11)
+	stats.add_theme_font_size_override("font_size", 14)
 	stats.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6))
 	add_child(stats)
 
 	var p := Label.new()
-	p.text = "Presiona E para volver a empezar"
-	p.size = Vector2(640, 20)
+	p.text = "Presiona ENTER para volver a empezar"
+	p.size = Vector2(size.x, 20)
 	p.position.y = 300
 	p.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	p.add_theme_font_size_override("font_size", 11)
+	p.add_theme_font_size_override("font_size", 14)
 	add_child(p)
 	var seg := (Time.get_ticks_msec() - Estado.tiempo_inicio) / 1000
 	stats.text += "   Tiempo: %d:%02d" % [seg / 60, seg % 60]
 	if datos.get("creditos", false):
 		Sonido.ambiente("amanecer")
 		Sonido.tocar("campana")
+		p.visible = false
+		_creditos(p)
 	else:
 		Sonido.ambiente("criptas")
 		Sonido.tocar("descubierto", 0.6)
-	p.visible = false
-	_creditos(p)
+		get_tree().create_timer(1.0, false).timeout.connect(func(): _listo = true)
 
 
 func _creditos(aviso: Label) -> void:
-	await get_tree().create_timer(4.0).timeout
+	await get_tree().create_timer(4.0, false).timeout
 	var c := Label.new()
+	c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	c.text = CREDITOS
-	c.size = Vector2(640, 600)
-	c.position = Vector2(0, 360)
+	c.size = Vector2(size.x - 62, 590)
+	c.position = Vector2(31, size.y)
 	c.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	c.add_theme_font_size_override("font_size", 13)
+	c.add_theme_font_size_override("font_size", 16)
 	c.add_theme_color_override("font_color", Color(0.9, 0.85, 0.75))
 	var fondo := ColorRect.new()
 	fondo.color = Color(0, 0, 0, 0)
@@ -111,12 +113,12 @@ func _creditos(aviso: Label) -> void:
 	t.tween_property(c, "position:y", -420.0, 18.0)
 	_listo = true
 	aviso.visible = true
-	aviso.position.y = 338
+	aviso.position.y = size.y - 37
 	move_child(aviso, -1)
 	await t.finished
 
 
-const CREDITOS := """LA ÚLTIMA PIEDRA
+const CREDITOS := """Puchukai Rumi
 
 Basado en la leyenda de Cantuña
 Quito, 1574
@@ -138,7 +140,7 @@ Yupaychani. Gracias por jugar.
 Shuk rumi illanmi: falta una piedra. Y así se quedará.
 
 
-Música original del proyecto. Arte del proyecto y del prototipo goooooo.
+Arte y música de los materiales del proyecto.
 
 
 PALABRAS EN KICHWA

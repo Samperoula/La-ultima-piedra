@@ -1,36 +1,56 @@
 shader_type canvas_item;
-// Efecto de televisor viejo encima de la pantalla del juego.
-// encendido: 0 = apagada (negro), 1 = encendida. Al animarlo se ve la línea típica de los CRT.
-// estatica: 1 = nieve de TV.
+render_mode unshaded;
 
-uniform float encendido : hint_range(0.0, 1.0) = 1.0;
+uniform float encendido : hint_range(0.0, 1.0) = 0.0;
 uniform float estatica : hint_range(0.0, 1.0) = 0.0;
-uniform float lineas : hint_range(0.0, 1.0) = 0.16;
+uniform float curvatura : hint_range(0.0, 0.12) = 0.026;
+uniform float mascara_fosforo : hint_range(0.0, 0.35) = 0.095;
+uniform float fuerza_barrido : hint_range(0.0, 0.3) = 0.10;
 
-float rand(vec2 c) {
-	return fract(sin(dot(c, vec2(12.9898, 78.233))) * 43758.5453);
+float grano(vec2 p) {
+	vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+	q += dot(q, q.yzx + 33.33);
+	return fract((q.x + q.y) * q.z);
 }
 
 void fragment() {
-	vec2 uv = UV;
-	// Líneas de barrido
-	float scan = sin(uv.y * 360.0 * 3.14159) * 0.5 + 0.5;
-	vec4 col = vec4(0.0, 0.0, 0.0, scan * lineas);
-	// Viñeta (esquinas más oscuras)
-	vec2 d = abs(uv - 0.5) * 2.0;
-	float v = pow(d.x, 10.0) + pow(d.y, 10.0);
-	col.a = clamp(col.a + v * 0.6, 0.0, 1.0);
-	// Nieve
-	if (estatica > 0.0) {
-		float n = rand(floor(uv * vec2(320.0, 180.0)) + fract(TIME) * 37.0);
-		col = mix(col, vec4(vec3(n), 1.0), estatica);
-	}
-	// Encendido: solo se ve una franja horizontal que crece desde el centro
-	float franja = abs(uv.y - 0.5) * 2.0;
-	if (franja > encendido) {
-		col = vec4(0.0, 0.0, 0.0, 1.0);
-	} else if (encendido < 0.05) {
-		col = vec4(1.0, 1.0, 1.0, 1.0);
-	}
-	COLOR = col;
+	// La muestra usa las coordenadas originales. La curvatura solo interviene en la máscara.
+	vec3 juego = texture(TEXTURE, UV).rgb;
+	vec2 punto = floor(UV / TEXTURE_PIXEL_SIZE);
+	vec2 centro = UV * 2.0 - 1.0;
+	vec2 tubo = centro * (1.0 + curvatura * dot(centro, centro));
+
+	float luminosidad = dot(juego, vec3(0.2126, 0.7152, 0.0722));
+	vec3 haz = juego * (1.0 + luminosidad * 0.09);
+	haz = pow(max(haz, vec3(0.0)), vec3(1.04, 1.015, 0.99));
+	haz *= vec3(0.99, 1.025, 1.04);
+
+	float fase = mod(punto.x + mod(punto.y, 2.0), 3.0);
+	vec3 fosforo = 1.0 - mascara_fosforo * (vec3(1.0) - vec3(
+		1.0 - step(0.5, fase),
+		step(0.5, fase) * (1.0 - step(1.5, fase)),
+		step(1.5, fase)
+	));
+	float alterna = mod(punto.y, 2.0);
+	float barrido = 1.0 - alterna * fuerza_barrido * (1.0 - luminosidad * 0.65);
+
+	float fotograma = floor(TIME * 36.0);
+	vec2 semilla = vec2(fotograma * 37.61, fotograma * 61.37);
+	float fino = grano(punto + semilla);
+	float grueso = grano(floor(punto / vec2(5.0, 2.0)) + semilla.yx * 0.57);
+	float franja = grano(vec2(punto.y, fotograma * 1.47));
+	float barrido_ruido = exp(-abs(fract(UV.y + fotograma / 131.0) - 0.24) * 24.0);
+	vec3 nieve = vec3(fino * 0.61 + grueso * 0.19 + franja * 0.13 + barrido_ruido * 0.12);
+	nieve *= vec3(0.94, 1.02, 1.10);
+
+	vec3 imagen = mix(haz, nieve, estatica) * fosforo * barrido;
+	imagen *= 1.0 - smoothstep(0.35, 1.45, length(centro)) * 0.18;
+
+	float ancho = mix(0.007, 1.03, smoothstep(0.0, 0.27, encendido));
+	float alto = mix(0.007, 1.03, smoothstep(0.24, 1.0, encendido));
+	float mascara = step(abs(tubo.x), 1.0) * step(abs(tubo.y), 1.0);
+	mascara *= step(abs(centro.x), ancho) * step(abs(centro.y), alto);
+	mascara *= smoothstep(0.0, 0.037, encendido);
+	float destello = (1.0 - smoothstep(0.24, 0.67, encendido)) * 0.40;
+	COLOR = vec4(clamp(imagen + vec3(destello), 0.0, 1.0) * mascara, 1.0);
 }

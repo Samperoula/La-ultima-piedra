@@ -11,18 +11,32 @@ const MEZCLA := 16000
 const ARCHIVOS := {
 	"amb_intro": "res://sonidos/musica/intro.ogg",
 	"amb_taller": "res://sonidos/musica/taller.ogg",
+	"amb_calles": "res://sonidos/musica/calles.ogg",
 	"amb_cueva": "res://sonidos/musica/cueva.ogg",
 	"amb_criptas": "res://sonidos/musica/criptas.ogg",
 	"amb_atrio": "res://sonidos/musica/atrio.ogg",
 	"amb_batalla": "res://sonidos/musica/batalla.ogg",
 	"amb_lucifer": "res://sonidos/musica/lucifer.ogg",
 	"amb_amanecer": "res://sonidos/musica/amanecer.ogg",
+	# Capas pesadas: la MISMA pista con bajo sucio, latido, voces graves y churo.
+	# Suenan en sincronía y su volumen sube cuando el diablo está cerca (ver pedir_tension).
+	"amb_taller_pesada": "res://sonidos/musica/taller_pesada.ogg",
+	"amb_calles_pesada": "res://sonidos/musica/calles_pesada.ogg",
+	"amb_cueva_pesada": "res://sonidos/musica/cueva_pesada.ogg",
+	"amb_criptas_pesada": "res://sonidos/musica/criptas_pesada.ogg",
+	"amb_atrio_pesada": "res://sonidos/musica/atrio_pesada.ogg",
+	"amb_lucifer_pesada": "res://sonidos/musica/lucifer_pesada.ogg",
 }
 
 var _cache := {}
 var _sfx: Array[AudioStreamPlayer] = []
 var _amb := AudioStreamPlayer.new()
 var _amb_actual := ""
+var _capa := AudioStreamPlayer.new()
+var tension := 0.0            ## 0 = pista normal · 1 = versión pesada al máximo
+var _pedida := 0.0
+var tension_base := 0.0       ## mínimo del nivel (p. ej. el laberinto de las criptas)
+var diablo_hablando := false
 var volumen := 2  ## 0 = mudo … 3 = máximo (lo cambia la perilla de la TV)
 
 
@@ -30,6 +44,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_amb)
 	_amb.volume_db = -5
+	add_child(_capa)
+	_capa.volume_db = -80
 	for i in 6:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
@@ -60,11 +76,48 @@ func ambiente(nombre: String) -> void:
 	if nombre == _amb_actual:
 		return
 	_amb_actual = nombre
+	tension_base = 0.0
+	_capa.stop()
 	if nombre == "":
 		_amb.stop()
 		return
 	_amb.stream = _stream("amb_" + nombre)
 	_amb.play()
+	if ARCHIVOS.has("amb_%s_pesada" % nombre):
+		_capa.stream = _stream("amb_%s_pesada" % nombre)
+		_capa.volume_db = -80
+		_capa.play()
+
+
+## Cualquier cosa diabólica llama esto cada cuadro con qué tan cerca está (0..1).
+func pedir_tension(valor: float) -> void:
+	_pedida = maxf(_pedida, valor)
+
+
+func _process(delta: float) -> void:
+	var objetivo := maxf(_pedida, tension_base)
+	if diablo_hablando:
+		objetivo = maxf(objetivo, 0.85)
+	_pedida = 0.0
+	# sube rápido (susto) y baja lento (alivio)
+	var vel := 2.5 if objetivo > tension else 0.45
+	tension = move_toward(tension, objetivo, vel * delta)
+	if _capa.playing:
+		_capa.volume_db = linear_to_db(maxf(tension, 0.0001)) - 3.0
+		# la pista normal se aleja un poco cuando entra la pesada
+		_amb.volume_db = -5.0 - tension * 4.0
+		if _amb.playing and absf(_capa.get_playback_position() - _amb.get_playback_position()) > 0.08:
+			_capa.seek(_amb.get_playback_position())
+
+
+func pausar(pausa: bool) -> void:
+	if _amb.playing:
+		_amb.stream_paused = pausa
+	if _capa.playing:
+		_capa.stream_paused = pausa
+	for efecto in _sfx:
+		if efecto.playing:
+			efecto.stream_paused = pausa
 
 
 # ---------------- Síntesis ----------------

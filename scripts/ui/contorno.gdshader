@@ -9,7 +9,7 @@ void fragment() {
 	float a = texture(TEXTURE, UV + vec2(px.x, 0.0)).a;
 	a = max(a, texture(TEXTURE, UV - vec2(px.x, 0.0)).a);
 	a = max(a, texture(TEXTURE, UV + vec2(0.0, px.y)).a);
-	a = max(a, texture(TEXTURE, UV - vec2(0.0, px.y)).a);
+	a = max(a, texture(TEXTURE, UV - vec2(0.0, px.y )).a);
 	if (c.a < 0.1 && a > 0.1) {
 		COLOR = color;
 	} else {

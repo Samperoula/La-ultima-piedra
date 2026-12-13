@@ -2,6 +2,9 @@
 No usa grabaciones ni samples de nadie: no tiene derechos de autor de terceros (CC0).
 Instrumentos sintetizados: quena, rondador, charango, bombo legüero, campanas, drones.
 Escalas andinas pentatónicas (La menor: A C D E G), estilo yaraví y sanjuanito, en clave de terror.
+Versión 2 (más miedo): churo (bocina de caracol), voces de lamento tipo yaraví cantado,
+matraca de Semana Santa (procesiones del Quito colonial), quena que "llora" con glissando
+y campanas desafinadas del convento.
 Uso: python herramientas/generar_musica.py   (necesita numpy, scipy y ffmpeg con libvorbis)"""
 import os, subprocess, tempfile
 import numpy as np
@@ -106,11 +109,70 @@ def reverb(x, mezcla=0.35, tam=1.0):
     salida = filtro(salida, 4500)
     return x * (1 - mezcla) + salida / 6 * mezcla * 3
 
+
+# ------------------------------------------------------------ Instrumentos nuevos (versión 2: más miedo)
+def churo(f, dur, vol=0.25):
+    """Churo / bocina de caracol: sonido grave que crece y se apaga, como un llamado lejano."""
+    n = int(dur * SR); t = np.arange(n) / SR
+    bend = 1 - 0.03 * np.exp(-t * 3)  # sube un poco al empezar
+    fase = 2 * np.pi * f * np.cumsum(bend) / SR
+    s = np.sin(fase) + 0.5 * np.sin(2 * fase) + 0.35 * np.sin(3 * fase) + 0.2 * np.sin(5 * fase)
+    s = filtro(s, f * 6)
+    aire = filtro(rng.standard_normal(n), f * 3) * 0.15
+    forma = np.sin(np.pi * np.clip(t / dur, 0, 1)) ** 1.5
+    return (s + aire) * forma * vol
+
+def voz(f, dur, vol=0.15, vocal='a', caida=0.0):
+    """Voz de lamento (como un yaraví cantado a lo lejos). caida: semitonos que baja al final."""
+    n = int(dur * SR); t = np.arange(n) / SR
+    glis = 2 ** (-caida * np.clip((t - dur * 0.6) / (dur * 0.4), 0, 1) / 12)
+    vib = 1 + 0.012 * np.sin(2 * np.pi * 5.5 * t) * np.clip(t / 0.5, 0, 1)
+    fase = np.cumsum(f * glis * vib) / SR
+    saw = 2 * (fase % 1) - 1
+    formantes = {'a': (730, 1090, 2440), 'o': (570, 840, 2410), 'u': (300, 870, 2240), 'e': (530, 1840, 2480)}[vocal]
+    s = np.zeros(n)
+    for k, fo in enumerate(formantes):
+        b, a = butter(2, [max(fo * 0.85, 40) / (SR / 2), min(fo * 1.15, SR / 2.1) / (SR / 2)], btype='band')
+        s += lfilter(b, a, saw) * (1.0, 0.6, 0.3)[k]
+    return s * env(n, 0.35, min(0.8, dur * 0.4)) * vol
+
+def coro(notas, dur, vol=0.1, vocal='u'):
+    """Varias voces juntas, un poco desafinadas: suena a almas."""
+    return sum(voz(hz(x) * (1 + rng.uniform(-0.004, 0.004)), dur, vol, vocal) for x in notas)
+
+def matraca(dur=1.2, vol=0.25):
+    """Matraca de madera de las procesiones de Semana Santa: ráfaga de golpecitos secos."""
+    n = int(dur * SR); s = np.zeros(n)
+    t = 0.0
+    while t < dur - 0.03:
+        i = int(t * SR); m = int(0.025 * SR)
+        golpe = filtro(filtro(rng.standard_normal(m), 3500), 700, 'high') * np.exp(-np.arange(m) / SR * 160)
+        s[i:i + m] += golpe * rng.uniform(0.6, 1.0)
+        t += rng.uniform(0.035, 0.055)
+    return s * env(n, 0.05, 0.3) * vol
+
+def quena_llora(f, dur, vol=0.25, caida=3):
+    """Quena que se quiebra hacia abajo al final de la nota (como un llanto)."""
+    n = int(dur * SR); t = np.arange(n) / SR
+    glis = 2 ** (-caida * np.clip((t - dur * 0.55) / (dur * 0.45), 0, 1) ** 2 / 12)
+    v = (1 + 0.01 * np.sin(2 * np.pi * 6 * t) * np.clip((t - 0.2) / 0.3, 0, 1)) * glis
+    fase = 2 * np.pi * f * np.cumsum(v) / SR
+    s = np.sin(fase) + 0.25 * np.sin(2 * fase) + 0.1 * np.sin(3 * fase)
+    soplo = filtro(rng.standard_normal(n), f * 2.5) * 0.3 * (0.4 + 0.6 * np.exp(-t * 5))
+    return (s + soplo) * env(n, 0.08, min(0.3, dur * 0.4)) * vol
+
+def campana_rota(f, dur=5.0, vol=0.25):
+    """Campana del convento, rajada y desafinada."""
+    return campana(f, dur, vol) + campana(f * 1.031, dur, vol * 0.6) + campana(f * 0.5 * 0.987, dur, vol * 0.4)
+
 class Pista:
     def __init__(self, dur):
         self.dur = dur; self.n = int(dur * SR); self.s = np.zeros(self.n + SR * 6)
     def poner(self, x, t):
-        i = int(t * SR); x = x[: len(self.s) - i]; self.s[i:i + len(x)] += x
+        i = int(t * SR)
+        if i >= len(self.s):
+            return
+        x = x[: len(self.s) - i]; self.s[i:i + len(x)] += x
     def terminar(self, nombre, rev=0.35, tam=1.0, vol=0.8):
         s = reverb(self.s, rev, tam)
         cola = s[self.n:]; s = s[:self.n].copy()
@@ -149,6 +211,11 @@ def intro():
         for k, nt in enumerate(['A3', 'E4', 'A4']):
             p.poner(charango(hz(nt), 1.5, 0.08), i * negra * 3 + k * negra)
     p.poner(campana(hz('A3'), 6, 0.15), 0.5)
+    # más miedo: voces de lamento y un churo lejano
+    p.poner(coro(['A3', 'E4'], 10, 0.05, 'u'), 20)
+    p.poner(voz(hz('E4'), 6, 0.06, 'a', caida=2), 34)
+    p.poner(churo(hz('A1'), 7, 0.12), 12)
+    p.poner(campana_rota(hz('A2'), 6, 0.12), 40)
     p.terminar('intro', 0.4, 1.2)
 
 # ------------------------------------------------------------ 2. TALLER (nocturno, inquietante)
@@ -161,7 +228,32 @@ def taller():
     frase = [('A4', 2), ('G4', 1), ('F4', 1.5), ('E4', 0.5), ('D4', 3), (None, 2), ('F4', 1), ('G4', 1), ('A4', 1), ('C5', 2), ('A4', 1), ('G4', 3), (None, 4),
              ('D5', 1.5), ('C5', 0.5), ('A4', 2), ('G4', 1), ('F4', 1), ('E4', 1), ('D4', 4)]
     melodia(p, frase, 4.0, negra, 0.22)
+    # una procesión pasa a lo lejos por la calle (matraca y bombo apagado)
+    for t0 in (10.0, 11.6, 26.0):
+        p.poner(filtro(matraca(1.4, 0.18), 1800), t0)
+    for k in range(6):
+        p.poner(filtro(bombo(0.8, 0.35, 55), 300), 24 + k * 1.1)
+    p.poner(voz(hz('D4'), 5, 0.04, 'o', caida=2), 30)
     p.terminar('taller', 0.35, 1.0, 0.7)
+
+
+# ------------------------------------------------------------ 2b. CALLES DE QUITO (toque de ánimas)
+FRASE_CALLES = [('E5', 1.5), ('D5', 0.5), ('C5', 1), ('A4', 3), (None, 2), ('C5', 1), ('B4', 1), ('A4', 1), ('G4', 1.5), ('A4', 3.5), (None, 4)]
+def calles():
+    D = 48.0; p = Pista(D); negra = 60 / 50
+    p.poner(dron(['A1', 'E2'], D, 0.1), 0)
+    p.poner(viento(D, 0.14, 350), 0)
+    for t0 in (0.0, 16.0, 32.0):  # toque de ánimas: campana lenta y rajada
+        for k in range(3):
+            p.poner(campana_rota(hz('A2'), 6, 0.14), t0 + k * 3.2)
+    melodia(p, FRASE_CALLES, 6.0, negra, 0.16)
+    p.poner(quena_llora(hz('E5'), 3.5, 0.08, caida=4), 30.0)
+    for t0 in (12.0, 13.4, 40.0):  # perros que aúllan a lo lejos
+        p.poner(filtro(voz(hz('A4'), 2.2, 0.035, 'u', caida=4), 1400), t0)
+    for k in range(5):  # pasos de alguien que no se ve
+        p.poner(filtro(bombo(0.25, 0.12, 120), 900), 22.0 + k * 0.62)
+    p.poner(filtro(matraca(1.2, 0.1), 1200), 36.0)
+    p.terminar('calles', 0.45, 1.4, 0.68)
 
 # ------------------------------------------------------------ 3. CANTERA (latido de bombo, quena lejana)
 def cueva():
@@ -175,6 +267,11 @@ def cueva():
         melodia(p, frase, t0, 0.9, 0.14)
     for _ in range(10):  # gotas
         t = rng.uniform(0, D); p.poner(quena(rng.uniform(1600, 2400), 0.07, 0.05, 0, 0), t)
+    # el churo de los demonios y una quena que llora
+    p.poner(churo(hz('A1'), 6, 0.18), 2.0)
+    p.poner(churo(hz('Bb1'), 5, 0.14), 20.0)
+    p.poner(quena_llora(hz('E5'), 3.0, 0.12, caida=4), 12.0)
+    p.poner(quena_llora(hz('C5'), 3.5, 0.1, caida=3), 27.0)
     p.terminar('cueva', 0.5, 1.4, 0.75)
 
 # ------------------------------------------------------------ 4. CRIPTAS (rondador disonante, susurros)
@@ -189,6 +286,12 @@ def criptas():
     p.poner(campana(hz('Ab2'), 6, 0.15), 35)
     for k in range(5):
         p.poner(charango(hz(['D4', 'Eb4', 'A3', 'Ab3', 'D4'][k]), 2.0, 0.07), 24 + k * 0.45)
+    # coro de almas en pena (voces en "u", disonantes) y campana rota
+    p.poner(coro(['D3', 'Ab3'], 9, 0.06, 'u'), 5)
+    p.poner(coro(['F3', 'B3'], 9, 0.05, 'o'), 22)
+    p.poner(voz(hz('A4'), 5, 0.05, 'a', caida=5), 30)
+    p.poner(campana_rota(hz('D2'), 6, 0.12), 2)
+    p.poner(filtro(matraca(0.9, 0.12), 1500), 18)
     p.terminar('criptas', 0.6, 1.6, 0.75)
 
 # ------------------------------------------------------------ 5. ATRIO (amanecer, campanas y quena de lamento)
@@ -201,6 +304,10 @@ def atrio():
     frase = [('B4', 1), ('D5', 1), ('E5', 2), ('D5', 1), ('B4', 1), ('A4', 2), (None, 1), ('G4', 1), ('A4', 1), ('B4', 3), (None, 3),
              ('E5', 1.5), ('F5', 0.5), ('E5', 1), ('D5', 1), ('B4', 4)]
     melodia(p, frase, 6.0, 1.0, 0.2)
+    # el diablo vigila: churo grave y voces que se quiebran
+    p.poner(churo(hz('E1'), 8, 0.14), 14)
+    p.poner(coro(['E3', 'B3'], 8, 0.04, 'u'), 26)
+    p.poner(quena_llora(hz('B4'), 3, 0.1, caida=3), 33)
     p.terminar('atrio', 0.45, 1.3, 0.72)
 
 # ------------------------------------------------------------ 6. BATALLA (sanjuanito oscuro)
@@ -218,6 +325,11 @@ def batalla():
     t = melodia(p, frase, 0.0, negra, 0.2)
     melodia(p, frase, t + 4 * negra, negra, 0.2)
     p.poner(dron(['A1'], D, 0.1), 0)
+    # sanjuanito oscuro: matraca y churo en cada vuelta
+    p.poner(matraca(1.0, 0.16), 0)
+    p.poner(matraca(1.0, 0.16), D / 2)
+    p.poner(churo(hz('A1'), 2.5, 0.16), D / 4)
+    p.poner(churo(hz('G1'), 2.5, 0.16), 3 * D / 4)
     p.terminar('batalla', 0.25, 0.9, 0.8)
 
 # ------------------------------------------------------------ 7. LUCIFER (pelea final)
@@ -238,6 +350,13 @@ def lucifer():
     for _ in range(2):
         t = melodia(p, frase, t, negra, 0.22) + 2 * negra
     p.poner(susurros(D, 0.08), 0)
+    # el infierno: coro grave, churos y campana rota
+    p.poner(coro(['D2', 'A2', 'Eb3'], D, 0.05, 'o'), 0)
+    for k in range(4):
+        p.poner(churo(hz('D1'), 2.5, 0.2), k * D / 4)
+    p.poner(campana_rota(hz('D3'), 4, 0.18), D / 2)
+    for k in range(2):
+        p.poner(matraca(0.8, 0.15), D / 4 + k * D / 2)
     p.terminar('lucifer', 0.3, 1.0, 0.82)
 
 # ------------------------------------------------------------ 8. AMANECER (final feliz, Do mayor pentatónico)
@@ -253,5 +372,73 @@ def amanecer():
     p.poner(campana(hz('C4'), 6, 0.15), 0)
     p.terminar('amanecer', 0.4, 1.2, 0.7)
 
-for f in (intro, taller, cueva, criptas, atrio, batalla, lucifer, amanecer):
+
+# ============================================================ CAPAS PESADAS
+# Misma duración, misma tonalidad y mismo pulso que la pista base: el juego las toca
+# EN SINCRONÍA y sube su volumen cuando el diablo está cerca (Sonido.tension).
+def saturar(x, g=3.0):
+    return np.tanh(x * g) / np.tanh(g)
+
+def bajo_sucio(notas, dur, vol=0.2, corte=420):
+    n = int(dur * SR); t = np.arange(n) / SR; s = np.zeros(n)
+    for k, nt in enumerate(notas):
+        f = hz(nt)
+        s += (2 * ((f * t) % 1) - 1) + 0.6 * (2 * ((f * 1.007 * t) % 1) - 1)
+    s = saturar(s / len(notas) * 0.8, 4.0)
+    lfo = 0.6 + 0.4 * np.sin(2 * np.pi * 0.11 * t)
+    return filtro(s, corte) * lfo * env(n, 1.5, 1.5) * vol
+
+def melodia_oscura(p, notas, t0, negra, vol=0.16):
+    """La misma melodía, una octava abajo, cantada por voces graves y un churo."""
+    t = t0
+    for nota, d in notas:
+        if nota:
+            f = hz(nota) / 2; dur = d * negra
+            p.poner(voz(f, dur * 1.1, vol * 0.7, 'o'), t)
+            p.poner(saturar(quena(f, dur * 1.05, vol), 2.5) * 0.8, t)
+        t += d * negra
+    return t
+
+def latido(p, D, cada, vol=0.8, f0=55):
+    t = 0.0
+    while t < D:
+        p.poner(bombo(0.9, vol, f0), t); p.poner(bombo(0.7, vol * 0.65, f0), t + cada * 0.18); t += cada
+
+def pesada(nombre, D, raiz, tenso, frase=None, t0=0.0, negra=1.0, cada=1.6):
+    p = Pista(D)
+    p.poner(bajo_sucio([raiz, tenso], D, 0.22), 0)
+    latido(p, D, cada, 0.85)
+    if frase:
+        t = t0
+        while t < D - 6:
+            t = melodia_oscura(p, frase, t, negra) + 4 * negra
+    for k in range(4):
+        p.poner(churo(hz(raiz) / 2 if hz(raiz) > 60 else hz(raiz), 3.5, 0.22), k * D / 4 + 0.5)
+    p.poner(coro([raiz, tenso], D * 0.9, 0.06, 'o'), D * 0.05)
+    for k in range(3):
+        p.poner(filtro(matraca(1.0, 0.2), 2500), D * (k + 0.5) / 3)
+    p.poner(susurros(D, 0.1), 0)
+    p.terminar(nombre + '_pesada', 0.35, 1.2, 0.85)
+
+FRASE_TALLER = [('A4', 2), ('G4', 1), ('F4', 1.5), ('E4', 0.5), ('D4', 3), (None, 2), ('F4', 1), ('G4', 1), ('A4', 1), ('C5', 2), ('A4', 1), ('G4', 3), (None, 4)]
+FRASE_ATRIO = [('B4', 1), ('D5', 1), ('E5', 2), ('D5', 1), ('B4', 1), ('A4', 2), (None, 1), ('G4', 1), ('A4', 1), ('B4', 3), (None, 3)]
+FRASE_LUCIFER = [('D5', 1), ('Eb5', 1), ('D5', 0.5), ('A4', 0.5), ('Bb4', 2), ('A4', 1), ('G4', 1), ('F4', 0.5), ('E4', 0.5), ('D4', 2)]
+
+def pesadas():
+    pesada('taller', 40.0, 'D2', 'Ab2', FRASE_TALLER, 4.0, 1.0, 2.0)
+    pesada('calles', 48.0, 'A1', 'Eb2', FRASE_CALLES, 6.0, 60 / 50, 1.5)
+    pesada('cueva', 32.0, 'A1', 'Bb1', None, 0, 1, 1.0)
+    pesada('criptas', 40.0, 'D1', 'Ab1', [('D5', 2), ('Eb5', 2), (None, 2), ('A4', 2), ('Bb4', 3), (None, 3)], 3.0, 1.0, 1.25)
+    pesada('atrio', 40.0, 'E1', 'Bb1', FRASE_ATRIO, 6.0, 1.0, 1.25)
+    negra = 60 / 128
+    pesada('lucifer', 16 * 2 * negra, 'D1', 'Ab1', FRASE_LUCIFER, 4 * 2 * negra, negra, negra * 2)
+
+import sys
+if len(sys.argv) > 1 and sys.argv[1] == 'pesadas':
+    pesadas(); sys.exit(0)
+if len(sys.argv) > 1 and sys.argv[1] == 'calles':
+    calles(); pesada('calles', 48.0, 'A1', 'Eb2', FRASE_CALLES, 6.0, 60 / 50, 1.5); sys.exit(0)
+
+for f in (intro, taller, calles, cueva, criptas, atrio, batalla, lucifer, amanecer):
     f()
+pesadas()

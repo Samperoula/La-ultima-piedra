@@ -9,8 +9,8 @@ func _ready() -> void:
 	rect.color = Color.BLACK
 	rect.modulate.a = 0.0
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(rect)
+	rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
 func oscurecer(tiempo := 0.35) -> void:

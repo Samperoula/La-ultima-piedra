@@ -10,27 +10,25 @@ var muestra_hud := true
 
 @onready var jugador: CharacterBody2D = $Jugador
 
-var alucinaciones: Node2D
-
+var volviendo_de_batalla := false
 
 func _ready() -> void:
 	jugador.poner_limites_camara(limites)
 	jugador.luz.enabled = oscuro
-	if Estado.checkpoint.escena == Juego.escena_actual:
+	var retorno: Variant = Juego.consumir_posicion_retorno()
+	if retorno is Vector2:
+		volviendo_de_batalla = true
+		jugador.global_position = retorno
+	elif Estado.checkpoint.escena == Juego.escena_actual:
 		jugador.global_position = Estado.checkpoint.pos
 	elif has_node("Inicio"):
 		jugador.global_position = $Inicio.global_position
 	jugador.camara.reset_smoothing()
 	Sonido.ambiente(ambiente)
-	Estado.cambio.connect(_actualizar_alma)
-	_actualizar_alma()
+	if Estado.nivel_alma() >= 1:
+		add_child(preload("res://scripts/objetos/alucinaciones.gd").new())
+	jugador.murio.connect(_al_morir_jugador)
 	iniciar()
-
-
-func _actualizar_alma() -> void:
-	if Estado.nivel_alma() >= 1 and not is_instance_valid(alucinaciones):
-		alucinaciones = preload("res://scripts/objetos/alucinaciones.gd").new()
-		add_child(alucinaciones)
 
 
 ## Sobrescribe esto en cada nivel para su lógica propia.
@@ -61,18 +59,28 @@ func volver_al_checkpoint() -> void:
 	jugador.camara.reset_smoothing()
 
 
-## El diablo te revive en el mapa (Vida 0 fuera de batalla). Devuelve true si el juego terminó.
+## Cantuña se quedó sin Vida en el mapa. Por defecto el diablo lo revive en el último altar.
+## Los niveles con jefe lo sobrescriben (por ejemplo, para reiniciar la arena).
+func _al_morir_jugador() -> void:
+	await revivir_en_mapa()
+
+
+## El diablo te revive en el mapa cuando Vida llega a 0. Devuelve true si el juego terminó.
 func revivir_en_mapa() -> bool:
 	Juego.en_cinematica = true
 	await Juego.fade.oscurecer(0.5)
 	volver_al_checkpoint()
 	Estado.revivir()
-	if Juego.revisar_final():
-		return true
-	await Juego.hablar("comun.revivir")
+	await Juego.decir(VozDiablo.al_revivir() + [["", "El diablo te revive. (−25 Alma)"]])
 	await Juego.fade.aclarar(0.3)
 	Juego.en_cinematica = false
 	return Juego.revisar_final()
+
+
+func crear_item(textura: Texture2D = preload("res://resources/arte/piedra.png")) -> Sprite2D:
+	var sprite := Sprite2D.new()
+	sprite.texture = textura
+	return sprite
 
 
 ## Crea una zona invisible que llama a "accion" la primera vez que Cantuña entra.
@@ -109,16 +117,25 @@ var grid: PackedStringArray = []  ## El mapa (lo usan también las pruebas autom
 
 ## tema: {"arriba": Texture2D, "frente": Texture2D, "nicho": Texture2D (variante de frente),
 ##        "piso": Texture2D, "piso2": Texture2D (variante), "columna": Texture2D}
-func construir_mapa(filas: PackedStringArray, color_pared: Color, _color_piso: Color, color_columna := Color(0.5, 0.47, 0.42), tema := {}) -> Dictionary:
+func construir_mapa(filas: PackedStringArray, color_pared: Color, color_piso: Color, color_columna := Color(0.5, 0.47, 0.42), tema := {}) -> Dictionary:
 	grid = filas
 	var marcas := {}
-	var suelo := Suelo.new()
-	suelo.filas = filas
-	suelo.textura = tema.get("piso")
-	suelo.textura2 = tema.get("piso2")
-	suelo.z_index = -10
-	add_child(suelo)
-	move_child(suelo, 0)
+	# El suelo se dibuja en trozos de 8×8 baldosas: así cada luz solo vuelve a pintar
+	# los trozos que toca (mucho más liviano en el navegador).
+	var trozos := Node2D.new()
+	trozos.name = "Suelo"
+	trozos.z_index = -10
+	add_child(trozos)
+	move_child(trozos, 0)
+	for cy in range(0, filas.size(), Suelo.TROZO):
+		for cx in range(0, filas[0].length(), Suelo.TROZO):
+			var suelo := Suelo.new()
+			suelo.filas = filas
+			suelo.desde = Vector2i(cx, cy)
+			suelo.color = color_piso
+			suelo.textura = tema.get("piso")
+			suelo.textura2 = tema.get("piso2")
+			trozos.add_child(suelo)
 	var paredes := Node2D.new()
 	paredes.name = "ParedesMapa"
 	add_child(paredes)
@@ -211,60 +228,37 @@ class Vela extends PointLight2D:
 		texture_scale = 1.6
 		color = Color(1, 0.75, 0.45)
 
+	var _revisar := randf() * 0.3
+
 	func _process(delta: float) -> void:
+		# Optimización: las velas lejos de Cantuña se apagan (no se ven y cuestan mucho dibujarlas)
+		_revisar -= delta
+		if _revisar <= 0:
+			_revisar = 0.3
+			var j := get_tree().get_first_node_in_group("jugador") as Node2D
+			enabled = j == null or j.global_position.distance_squared_to(global_position) < 165.0 * 165.0
+		if not enabled:
+			return
 		_t += delta * 9.0
 		energy = energia * (0.85 + 0.1 * sin(_t) + 0.08 * sin(_t * 2.7))
 
 
 class Suelo extends Node2D:
+	const TROZO := 8
 	var filas: PackedStringArray
+	var desde := Vector2i.ZERO
+	var color := Color(0.2, 0.2, 0.22)
 	var textura: Texture2D
 	var textura2: Texture2D
 
 	func _draw() -> void:
-		for y in filas.size():
-			for x in filas[y].length():
+		for y in range(desde.y, mini(desde.y + TROZO, filas.size())):
+			for x in range(desde.x, mini(desde.x + TROZO, filas[y].length())):
 				var r := Rect2(x * 16, y * 16, 16, 16)
-				var tile := textura2 if textura2 and (x * 13 + y * 7) % 11 == 0 else textura
-				if tile:
-					draw_texture_rect(tile, r, false)
-
-
-func crear_interaccion(pos: Vector2, aviso: String, accion: Callable, radio := 14.0) -> Area2D:
-	var zona := preload("res://scripts/objetos/interactuable.gd").new()
-	zona.radio = radio
-	zona.aviso = aviso
-	zona.interactuado.connect(func(_id): accion.call())
-	add_child(zona)
-	zona.global_position = pos
-	return zona
-
-
-func enemigo_mapa(id: String, pos: Vector2, perfil: PerfilEnemigo, ruta: PackedVector2Array) -> EnemigoMapa:
-	var enemigo := preload("res://escenas/enemigo_mapa.tscn").instantiate() as EnemigoMapa
-	enemigo.name = id
-	enemigo.position = pos
-	enemigo.perfil = perfil
-	enemigo.ruta = ruta
-	return enemigo
-
-
-func agregar_alma(id: String, pos: Vector2, ruta: PackedVector2Array) -> EnemigoMapa:
-	var alma := enemigo_mapa(id, pos, preload("res://resources/combate/alma.tres"), ruta)
-	alma.vision_dirigida = true
-	alma.seguir_objetivo = false
-	alma.velocidad = 26
-	add_child(alma)
-	var hablar := crear_interaccion(alma.global_position, "Hablar", _hablar_alma.bind(alma))
-	hablar.reparent(alma)
-	return alma
-
-
-func _hablar_alma(alma: EnemigoMapa) -> void:
-	if not is_instance_valid(alma) or alma.is_queued_for_deletion():
-		return
-	if await Juego.elegir("almas.compassion") == 0:
-		await Juego.hablar("almas.paz")
-		alma.derrotar()
-	else:
-		alma.alerta = true
+				if textura:
+					var t := textura2 if textura2 and (x * 13 + y * 7) % 11 == 0 else textura
+					draw_texture_rect(t, r, false)
+					continue
+				var v := 0.04 * float((x * 7 + y * 13) % 5) / 4.0
+				draw_rect(r, color.lightened(v))
+				draw_rect(r, color.darkened(0.25), false, 1.0)
