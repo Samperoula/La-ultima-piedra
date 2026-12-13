@@ -8,7 +8,7 @@ const CONTROLES := [
 	["Flechas / WASD", "Moverse"],
 	["Shift", "Caminar en sigilo"],
 	["E / Enter / Z", "Hablar, revisar, cortar cuerdas"],
-	["J", "Orar: golpe de luz (3.º seguido = doble)"],
+	["J", "Orar: círculo de luz a tu alrededor"],
 	["K", "Farol: aturde (gasta aceite)"],
 	["L", "Agua bendita: frasco que explota"],
 	["Espacio", "Rodar (invulnerable)"],
@@ -27,7 +27,7 @@ var _ayuda: Label
 
 
 func _ready() -> void:
-	layer = 30
+	layer = 70  # por encima del diálogo (60) y del fundido (50)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 	_fondo = ColorRect.new()
@@ -39,12 +39,12 @@ func _ready() -> void:
 	_caja.alignment = BoxContainer.ALIGNMENT_CENTER
 	_caja.add_theme_constant_override("separation", 6)
 	_fondo.add_child(_caja)
-	_titulo = _crear_label("PAUSA", 22, Color(0.9, 0.75, 0.45))
+	_titulo = _crear_label("PAUSA", 27, Color(0.9, 0.75, 0.45))
 	_caja.add_child(_titulo)
-	_ayuda = _crear_label("", 10, Color(0.7, 0.65, 0.6))
+	_ayuda = _crear_label("", 9, Color(0.7, 0.65, 0.6))
 	_caja.add_child(_ayuda)
 	for i in OPCIONES.size():
-		var l := _crear_label(OPCIONES[i], 14, Color.WHITE)
+		var l := _crear_label(OPCIONES[i], 18, Color.WHITE)
 		l.mouse_filter = Control.MOUSE_FILTER_STOP
 		l.gui_input.connect(_al_clic.bind(i))
 		l.mouse_entered.connect(func(): _sel = i; _pintar())
@@ -140,13 +140,13 @@ func _pintar() -> void:
 		for c in CONTROLES:
 			texto += "%s  —  %s\n" % c
 		_ayuda.text = texto + "\nE / Enter para volver"
-		_ayuda.add_theme_font_size_override("font_size", 11)
+		_ayuda.add_theme_font_size_override("font_size", 9)
 		for l in _etiquetas:
 			l.visible = false
 	else:
 		_titulo.text = "PAUSA"
 		_ayuda.text = "Quito, 1574 · la noche sigue esperando"
-		_ayuda.add_theme_font_size_override("font_size", 10)
+		_ayuda.add_theme_font_size_override("font_size", 9)
 		for k in _etiquetas.size():
 			_etiquetas[k].visible = true
 			_etiquetas[k].text = ("›  %s  ‹" if k == _sel else "%s") % OPCIONES[k]

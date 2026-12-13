@@ -50,7 +50,6 @@ func _on_tv_button_pressed() -> void:
 	Sonido.pausar(not encendida)
 	if estatica.playing:
 		estatica.stream_paused = not encendida
-	$LED.visible = encendida
 	boton.tooltip_text = "Apagar TV" if encendida else "Encender TV"
 	tubo.set_shader_parameter("encendido", _apertura_actual if encendida else 0.0)
 	if encendida:
@@ -60,7 +59,6 @@ func _on_tv_button_pressed() -> void:
 
 
 func _iniciar_partida() -> void:
-	$LED.show()
 	boton.tooltip_text = "Apagar TV"
 	Juego.en_cinematica = true
 	Juego.limpiar_partida()

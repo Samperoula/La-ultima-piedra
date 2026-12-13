@@ -22,7 +22,7 @@ func _ready() -> void:
 	calma_max = Datos.ENEMIGOS.alma.calma
 	vigia.set_meta("hostil", self)
 	Sonido.tocar("susurro")
-	Efectos.texto(vigia, vigia.global_position + Vector2(0, -26), "¿Quién anda ahí…?", Color(0.7, 0.85, 1.0), 7)
+	Efectos.texto(vigia, vigia.global_position + Vector2(0, -26), "¿Quién anda ahí…?", Color(0.7, 0.85, 1.0), 9)
 	if not Estado.flag("tuto_almas"):
 		Estado.poner_flag("tuto_almas")
 		Juego.hud.combate.avisar("Las almas no se matan: cálmalas con luz (J, K, L) o huye lejos.", 4.0)
@@ -35,7 +35,7 @@ func recibir_golpe(dano: int, _desde: Vector2, tipo_golpe: String) -> void:
 	var suma := {"orar": 10, "farol": 15, "agua": 30}.get(tipo_golpe, dano) as int
 	calma = mini(calma + suma, calma_max)
 	_destello = 0.12
-	Efectos.texto(vigia, vigia.global_position + Vector2(0, -22), "+calma", Color(0.7, 0.9, 1.0), 7)
+	Efectos.texto(vigia, vigia.global_position + Vector2(0, -22), "+calma", Color(0.7, 0.9, 1.0), 9)
 	if tipo_golpe != "orar":
 		_espera = maxf(_espera, 1.5)
 	if calma >= calma_max:
@@ -92,7 +92,7 @@ func _lamento(donde: Vector2) -> void:
 func _calmar() -> void:
 	_activo = false
 	Sonido.tocar("victoria")
-	Efectos.texto(vigia, vigia.global_position + Vector2(0, -30), "…Gracias. Nadie rezaba por nosotros.", Color(0.8, 0.95, 1.0), 7)
+	Efectos.texto(vigia, vigia.global_position + Vector2(0, -30), "…Gracias. Nadie rezaba por nosotros.", Color(0.8, 0.95, 1.0), 9)
 	var clave: String = Juego.clave_enemigo(vigia.name)
 	if clave not in Estado.enemigos_derrotados:
 		Estado.enemigos_derrotados.append(clave)

@@ -9,7 +9,7 @@ var dialogo: CanvasLayer
 var fade: CanvasLayer
 var ambiente: CanvasLayer   ## Viñeta, títulos de capítulo y sustos (ui/ambiente.gd)
 var pausa: CanvasLayer      ## Menú de pausa con controles (ui/pausa.gd)
-var devmenu: CanvasLayer    ## Menú de desarrollo: código Konami ↑↑↓↓←→←→ B A (ui/devmenu.gd)
+var devmenu: CanvasLayer    ## Menú de desarrollo: código Konami ↑↑↓↓←→←→ C H (ui/devmenu.gd)
 var escena_actual := ""
 var final_tipo := ""
 var bloqueado := false
@@ -137,3 +137,10 @@ func _soltar() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	bloqueado = false
+
+
+## Código Konami del menú de desarrollo: se revisa aquí, en la raíz, para que
+## funcione siempre (en el menú de la TV, en pausa o jugando).
+func _input(event: InputEvent) -> void:
+	if devmenu and is_instance_valid(devmenu) and devmenu.revisar_codigo(event):
+		get_viewport().set_input_as_handled()

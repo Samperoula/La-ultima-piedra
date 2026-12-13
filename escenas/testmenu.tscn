@@ -151,16 +151,6 @@ texture_hover = ExtResource("6_hover")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="LED" type="ColorRect" parent="." unique_id=2032121338]
-visible = false
-layout_mode = 0
-offset_left = 647.0
-offset_top = 46.0
-offset_right = 653.0
-offset_bottom = 52.0
-mouse_filter = 2
-color = Color(0.91, 0.26, 0.16, 1)
-
 [node name="Volumen" parent="." unique_id=857053122 instance=ExtResource("11_perilla")]
 unique_name_in_owner = false
 process_mode = 0

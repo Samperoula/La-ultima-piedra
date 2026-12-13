@@ -1,11 +1,14 @@
 extends Node2D
 ## Las 3 habilidades de Cantuña (se activan después de firmar el pacto):
-##   J  Orar          → golpe de luz delante de él. 3 golpes seguidos = el último hace el doble.
+##   J  Orar          → una oración: onda de luz en CÍRCULO alrededor de él (golpea en todas direcciones).
+##                      3 rezos seguidos = el último hace el doble y llega más lejos.
 ##   K  Farol         → destello en cono: daña y ATURDE. Gasta 1 aceite.
 ##   L  Agua bendita  → lanza un frasco que explota. Busca al enemigo más cercano.
 ## (Rodar con Espacio está en player.gd.)
 
 signal usada(habilidad: String)   ## La HUD la escucha para mostrar la recarga
+
+const DURACION_ORAR := 0.32       ## Lo que tarda en abrirse la onda de la oración
 
 var espera := {"orar": 0.0, "farol": 0.0, "agua": 0.0}
 var _combo := 0
@@ -51,16 +54,16 @@ func _orar() -> void:
 	var fuerte := _combo >= 3
 	if fuerte:
 		_combo = 0
-	espera.orar = Datos.ORAR_ESPERA * (1.6 if fuerte else 1.0)
-	var dir: Vector2 = j.facing_direction
-	var centro := _centro() + dir * 14.0
-	var radio := 19.0 if fuerte else 15.0
-	_dibujar("orar", dir, fuerte)
-	Sonido.tocar("seleccion", 1.4 if fuerte else 1.15)
+	espera.orar = Datos.ORAR_ESPERA * (1.5 if fuerte else 1.0)
+	# Una oración no tiene dirección: la luz sale de Cantuña hacia todos lados.
+	var centro := _centro()
+	var radio := Datos.ORAR_RADIO_FUERTE if fuerte else Datos.ORAR_RADIO
+	_dibujar("orar", Vector2.ZERO, fuerte)
+	Sonido.tocar("oracion", 0.9 if fuerte else randf_range(1.0, 1.12))
 	var acerto := false
 	for e in get_tree().get_nodes_in_group("enemigos"):
 		if is_instance_valid(e) and e.global_position.distance_to(centro) <= radio + 7.0:
-			e.recibir_golpe(Datos.ORAR_DANO * (2 if fuerte else 1), _centro(), "orar")
+			e.recibir_golpe(Datos.ORAR_DANO * (2 if fuerte else 1), centro, "orar")
 			acerto = true
 	if acerto and fuerte:
 		Efectos.sacudir(self, 2.0, 0.12)
@@ -70,7 +73,7 @@ func _orar() -> void:
 # ---------------- K · Farol ----------------
 func _farol() -> void:
 	if Estado.aceite <= 0:
-		Efectos.texto(self, j.global_position + Vector2(0, -20), "Sin aceite", Color(0.8, 0.8, 0.8), 7)
+		Efectos.texto(self, j.global_position + Vector2(0, -20), "Sin aceite", Color(0.8, 0.8, 0.8), 9)
 		espera.farol = 0.4
 		return
 	Estado.aceite -= 1
@@ -100,7 +103,7 @@ func _farol() -> void:
 # ---------------- L · Agua bendita ----------------
 func _agua() -> void:
 	if Estado.agua_bendita <= 0:
-		Efectos.texto(self, j.global_position + Vector2(0, -20), "Sin agua bendita", Color(0.8, 0.8, 0.8), 7)
+		Efectos.texto(self, j.global_position + Vector2(0, -20), "Sin agua bendita", Color(0.8, 0.8, 0.8), 9)
 		espera.agua = 0.4
 		return
 	Estado.agua_bendita -= 1
@@ -130,7 +133,7 @@ func _dibujar(cual: String, dir: Vector2, fuerte := false) -> void:
 	_efecto = cual
 	_efecto_dir = dir
 	_efecto_fuerte = fuerte
-	_efecto_t = 0.18 if cual == "orar" else 0.3
+	_efecto_t = DURACION_ORAR if cual == "orar" else 0.3
 	queue_redraw()
 
 
@@ -140,14 +143,21 @@ func _draw() -> void:
 	var origen := Vector2(0, -4)
 	match _efecto:
 		"orar":
-			var k := _efecto_t / 0.18
-			var c := origen + _efecto_dir * 14.0
-			var r := (19.0 if _efecto_fuerte else 15.0) * (1.2 - k * 0.4)
-			draw_circle(c, r, Color(1, 0.95, 0.7, 0.25 * k))
-			draw_arc(c, r, 0, TAU, 24, Color(1, 0.9, 0.55, 0.9 * k), 2.0 if _efecto_fuerte else 1.0)
-			# pequeña cruz de luz
-			draw_line(c + Vector2(0, -4), c + Vector2(0, 4), Color(1, 1, 0.85, k), 1.0)
-			draw_line(c + Vector2(-3, -1), c + Vector2(3, -1), Color(1, 1, 0.85, k), 1.0)
+			# Onda de oración: un anillo de luz que se abre desde Cantuña
+			# con pequeñas cruces que giran a su alrededor.
+			var k := _efecto_t / DURACION_ORAR       # 1 → 0
+			var avance := 1.0 - k
+			var radio_max := Datos.ORAR_RADIO_FUERTE if _efecto_fuerte else Datos.ORAR_RADIO
+			var r := radio_max * (0.35 + 0.65 * avance)
+			draw_circle(origen, r, Color(1, 0.95, 0.7, 0.16 * k))
+			draw_arc(origen, r, 0, TAU, 40, Color(1, 0.9, 0.55, 0.95 * k), 2.0 if _efecto_fuerte else 1.0)
+			draw_arc(origen, r * 0.7, 0, TAU, 32, Color(1, 0.95, 0.8, 0.45 * k), 1.0)
+			var cruces := 8 if _efecto_fuerte else 6
+			for i in cruces:
+				var p := origen + Vector2.RIGHT.rotated(TAU * i / cruces + avance * 1.2) * r
+				p = p.round()
+				draw_line(p + Vector2(0, -3), p + Vector2(0, 3), Color(1, 1, 0.85, k), 1.0)
+				draw_line(p + Vector2(-2, -1), p + Vector2(2, -1), Color(1, 1, 0.85, k), 1.0)
 		"farol":
 			var k := _efecto_t / 0.3
 			var puntos := PackedVector2Array([origen])

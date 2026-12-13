@@ -67,7 +67,7 @@ func aturdir(segundos: float) -> void:
 	aturdido = maxf(aturdido, segundos)
 	if is_instance_valid(ataque_actual):
 		ataque_actual.cancelar()
-	Efectos.texto(self, global_position + Vector2(0, -22), "¡Aturdido!", Color(1, 0.9, 0.3), 7)
+	Efectos.texto(self, global_position + Vector2(0, -22), "¡Aturdido!", Color(1, 0.9, 0.3), 9)
 
 
 func morir() -> void:

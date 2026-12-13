@@ -317,7 +317,7 @@ func _soltar_pagina() -> void:
 func _citar(clausula: String) -> void:
 	Sonido.tocar("pagina")
 	var j := get_tree().get_first_node_in_group("jugador") as Node2D
-	Efectos.texto(self, j.global_position + Vector2(0, -26), "«%s»" % clausula, Color(1, 0.9, 0.6), 7)
+	Efectos.texto(self, j.global_position + Vector2(0, -26), "«%s»" % clausula, Color(1, 0.9, 0.6), 9)
 	Estado.sospecha -= 10
 	var segundos := 5.0 if clausula == Datos.PISTA_OBRERO else 3.5
 	_tambalear(segundos, "…¡Mi propia palabra!" if clausula == Datos.PISTA_OBRERO else "¡NO! ¡Eso dice el contrato…!")
@@ -330,7 +330,7 @@ func _tambalear(segundos: float, texto: String) -> void:
 
 
 func _decir(texto: String) -> void:
-	Efectos.texto(self, global_position + Vector2(0, -40), texto, Color(1, 0.55, 0.45), 8)
+	Efectos.texto(self, global_position + Vector2(0, -40), texto, Color(1, 0.55, 0.45), 9)
 
 
 func _decir_breve(texto: String) -> void:
@@ -342,4 +342,4 @@ func _draw() -> void:
 		var a := 0.12 if _mirada_t < 0.6 else 0.3
 		draw_colored_polygon(_cono, Color(1, 0.1, 0.05, a))
 	if _tambaleo > 0:
-		draw_string(ThemeDB.fallback_font, Vector2(-10, -44), "@#!", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1, 0.9, 0.3))
+		draw_string(preload("res://resources/derivados/Minecraft_pixel_1px_spacing_es.res"), Vector2(-10, -44), "@#!", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1, 0.9, 0.3))

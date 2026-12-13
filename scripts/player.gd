@@ -122,7 +122,7 @@ func _empezar_rodar(dir: Vector2) -> void:
 	_rodar_inicio = Time.get_ticks_msec()
 	invulnerable = maxf(invulnerable, Datos.RODAR_TIEMPO + 0.06)
 	update_facing_direction(_dir_rodar)
-	Sonido.tocar("seleccion", 0.5)
+	Sonido.tocar("rodar", randf_range(0.95, 1.08))
 
 
 func _rodar(delta: float) -> void:
@@ -164,7 +164,7 @@ func recibir_golpe(dano: int, desde: Vector2, extra := {}) -> String:
 		Efectos.texto(self, global_position + Vector2(0, -24), "+%d Sospecha" % extra.sospecha, Color(1, 0.7, 0.2))
 	match resultado:
 		"rosario":
-			Efectos.texto(self, global_position + Vector2(0, -30), "¡El rosario te salva!", Color(1, 0.9, 0.5), 8)
+			Efectos.texto(self, global_position + Vector2(0, -30), "¡El rosario te salva!", Color(1, 0.9, 0.5), 9)
 			invulnerable = 1.6
 		"revive":
 			murio.emit()
@@ -174,8 +174,8 @@ func recibir_golpe(dano: int, desde: Vector2, extra := {}) -> String:
 
 
 func _esquiva_perfecta() -> void:
-	Efectos.texto(self, global_position + Vector2(0, -22), "¡ESQUIVA PERFECTA!", Color(0.6, 1, 1), 8)
+	Efectos.texto(self, global_position + Vector2(0, -22), "¡ESQUIVA PERFECTA!", Color(0.6, 1, 1), 9)
 	Efectos.camara_lenta(self, 0.3, 0.3)
 	if Estado.tiene_herramientas and Estado.aceite < 6:
 		Estado.aceite += 1
-		Efectos.texto(self, global_position + Vector2(0, -32), "+1 aceite", Color(1, 0.85, 0.4), 7)
+		Efectos.texto(self, global_position + Vector2(0, -32), "+1 aceite", Color(1, 0.85, 0.4), 9)

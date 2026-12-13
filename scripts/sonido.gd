@@ -52,6 +52,8 @@ func _ready() -> void:
 		add_child(p)
 		_sfx.append(p)
 	aplicar_volumen()
+	# Sintetiza ya los sonidos de combate más usados (evita un tirón la primera vez)
+	(func(): _stream("oracion"); _stream("rodar")).call_deferred()
 
 
 func aplicar_volumen() -> void:
@@ -163,6 +165,10 @@ func _generar(nombre: String) -> AudioStreamWAV:
 			_mezclar(d, _tono(116.5, 0.7, 0.5, "sierra", 2.0))
 		"susurro":
 			d = _ruido(1.2, 0.35, 0.05, true)
+		"oracion":
+			d = _oracion_susurrada(0.8)
+		"rodar":
+			d = _whoosh(0.3)
 		"victoria":
 			d = _tono(392.0, 0.25, 0.3, "cuadrada", 4.0)
 			_mezclar(d, _desfasar(_tono(523.0, 0.25, 0.3, "cuadrada", 4.0), 0.15))
@@ -293,6 +299,88 @@ func _campana(f: float, dur: float) -> PackedFloat32Array:
 			d = c
 		else:
 			_mezclar(d, c)
+	return d
+
+
+# ---------------- Síntesis: oración susurrada y "whoosh" ----------------
+
+## Coeficientes de un filtro pasa-banda (biquad RBJ, ganancia 0 dB en el pico).
+func _coef_banda(f: float, q: float) -> Array:
+	var w0 := TAU * clampf(f, 40.0, MEZCLA * 0.45) / MEZCLA
+	var alfa := sin(w0) / (2.0 * q)
+	var a0 := 1.0 + alfa
+	return [alfa / a0, -alfa / a0, -2.0 * cos(w0) / a0, (1.0 - alfa) / a0]  # b0, b2, a1, a2
+
+
+## Varias voces que rezan en susurros: ruido filtrado por las formantes de las vocales
+## (a, e, i, o, u), cortado en sílabas, con alguna "s" sibilante. Suena a rezo en voz baja.
+func _oracion_susurrada(dur: float) -> PackedFloat32Array:
+	const VOCALES := [[700.0, 1150.0], [450.0, 1900.0], [300.0, 2250.0], [480.0, 860.0], [330.0, 780.0]]
+	var n := int(dur * MEZCLA)
+	var total := PackedFloat32Array()
+	total.resize(n)
+	for voz in 3:
+		var t := voz * 0.045 + randf() * 0.02
+		var desplazar := 1.0 + voz * 0.07  # cada voz un poco más aguda
+		while t < dur - 0.08:
+			var largo := randf_range(0.07, 0.13)
+			var inicio := int(t * MEZCLA)
+			# sibilante "s" antes de algunas sílabas
+			if randf() < 0.35:
+				var cs := _coef_banda(4200.0, 1.5)
+				var x1 := 0.0; var x2 := 0.0; var y1 := 0.0; var y2 := 0.0
+				var ns := int(0.035 * MEZCLA)
+				for i in ns:
+					if inicio + i >= n: break
+					var x := randf_range(-1, 1)
+					var y: float = cs[0] * x + cs[1] * x2 - cs[2] * y1 - cs[3] * y2
+					x2 = x1; x1 = x; y2 = y1; y1 = y
+					total[inicio + i] += y * 0.35 * sin(PI * i / ns)
+				inicio += int(ns * 0.7)
+			var v: Array = VOCALES.pick_random()
+			var c1 := _coef_banda(v[0] * desplazar, 5.0)
+			var c2 := _coef_banda(v[1] * desplazar, 8.0)
+			var a1 := [0.0, 0.0, 0.0, 0.0]
+			var a2 := [0.0, 0.0, 0.0, 0.0]
+			var ns2 := int(largo * MEZCLA)
+			for i in ns2:
+				if inicio + i >= n: break
+				var x := randf_range(-1, 1)
+				var y1v: float = c1[0] * x + c1[1] * a1[1] - c1[2] * a1[2] - c1[3] * a1[3]
+				a1[1] = a1[0]; a1[0] = x; a1[3] = a1[2]; a1[2] = y1v
+				var y2v: float = c2[0] * x + c2[1] * a2[1] - c2[2] * a2[2] - c2[3] * a2[3]
+				a2[1] = a2[0]; a2[0] = x; a2[3] = a2[2]; a2[2] = y2v
+				var tt := float(i) / ns2
+				var env := minf(tt / 0.15, 1.0) * minf((1.0 - tt) / 0.35, 1.0)
+				total[inicio + i] += (y1v + y2v * 0.6) * env * 0.9
+			t += largo + randf_range(0.012, 0.04)
+	# fundido general y volumen
+	var pico := 0.0
+	for i in n:
+		pico = maxf(pico, absf(total[i]))
+	for i in n:
+		var tt := float(i) / n
+		total[i] = total[i] / maxf(pico, 0.001) * 0.5 * minf(tt / 0.06, 1.0) * minf((1.0 - tt) / 0.25, 1.0)
+	return total
+
+
+## "Whoooosh": ruido de aire cuyo filtro sube y baja rápido, como algo que pasa volando.
+func _whoosh(dur: float) -> PackedFloat32Array:
+	var n := int(dur * MEZCLA)
+	var d := PackedFloat32Array()
+	d.resize(n)
+	var x1 := 0.0; var x2 := 0.0; var y1 := 0.0; var y2 := 0.0
+	var grave := 0.0
+	for i in n:
+		var tt := float(i) / n
+		var f := 350.0 + 2600.0 * sin(PI * pow(tt, 0.7))   # barrido: sube y vuelve a bajar
+		var c := _coef_banda(f, 1.3)
+		var x := randf_range(-1, 1)
+		var y: float = c[0] * x + c[1] * x2 - c[2] * y1 - c[3] * y2
+		x2 = x1; x1 = x; y2 = y1; y1 = y
+		grave = lerpf(grave, x, 0.04)                    # cuerpo de aire grave
+		var env := pow(sin(PI * minf(tt * 1.15, 1.0)), 1.6)
+		d[i] = (y * 1.1 + grave * 1.4) * env * 0.6
 	return d
 
 

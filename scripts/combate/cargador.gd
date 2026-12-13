@@ -103,7 +103,7 @@ func _descubrir() -> void:
 	_sin_ver = 0.0
 	_espera_ataque = 0.5
 	Sonido.tocar("descubierto")
-	Efectos.texto(self, global_position + Vector2(0, -18), "!", Color(1, 0.3, 0.2), 10)
+	Efectos.texto(self, global_position + Vector2(0, -18), "!", Color(1, 0.3, 0.2), 9)
 
 
 func recibir_golpe(dano: int, desde: Vector2, tipo_golpe: String) -> void:

@@ -18,14 +18,14 @@ Cantuña roba una piedra, la esconde y sobrevive hasta el primer rayo del sol.
 | Flechas / WASD | Moverse |
 | Shift | Caminar en sigilo (te ven menos) |
 | E / Enter / Z | Hablar, revisar, cortar cuerdas, avanzar diálogos |
-| **J** | **Orar**: golpe de luz (el 3.º seguido pega doble) |
+| **J** | **Orar**: una oración susurrada que lanza un círculo de luz alrededor de Cantuña (golpea en todas direcciones; la 3.ª seguida pega doble) |
 | **K** | **Farol**: destello que aturde (gasta aceite) |
 | **L** | **Agua bendita**: frasco que explota |
 | **Espacio** | **Rodar**: invulnerable mientras ruedas. Rueda justo antes del golpe = esquiva perfecta |
 | ESC / P | Pausa y lista de controles |
 | F11 | Pantalla completa |
 | Perilla de la TV | Volumen y ajustes del efecto CRT |
-| ↑ ↑ ↓ ↓ ← → ← → B A | Menú de desarrollo (debug): estadísticas, editar valores, saltar a cualquier nivel o final |
+| ↑ ↑ ↓ ↓ ← → ← → C H | Menú de desarrollo (debug): estadísticas, editar valores, saltar a cualquier nivel o final |
 
 ## Cómo se juega
 

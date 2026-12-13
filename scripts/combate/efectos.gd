@@ -12,7 +12,7 @@ static func sin_sombra() -> CanvasItemMaterial:
 
 
 ## Texto que sube y se desvanece (daño, avisos cortos).
-static func texto(desde: Node, pos: Vector2, contenido: String, color := Color.WHITE, tamano := 10) -> void:
+static func texto(desde: Node, pos: Vector2, contenido: String, color := Color.WHITE, tamano := 9) -> void:
 	var nivel := _nivel(desde)
 	if nivel == null:
 		return
@@ -20,7 +20,8 @@ static func texto(desde: Node, pos: Vector2, contenido: String, color := Color.W
 	l.text = contenido
 	l.material = sin_sombra()
 	l.z_index = 50
-	l.add_theme_font_size_override("font_size", tamano)
+	# La fuente pixel solo se ve nítida en múltiplos de 9
+	l.add_theme_font_size_override("font_size", maxi(9, roundi(tamano / 9.0) * 9))
 	l.add_theme_color_override("font_color", color)
 	l.add_theme_color_override("font_outline_color", Color.BLACK)
 	l.add_theme_constant_override("outline_size", 3)

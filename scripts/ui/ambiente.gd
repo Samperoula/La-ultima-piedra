@@ -48,8 +48,8 @@ func _ready() -> void:
 	_cara.visible = false
 	add_child(_cara)
 
-	_titulo = _label(24, Color(0.9, 0.75, 0.45))
-	_sub = _label(11, Color(0.75, 0.7, 0.68))
+	_titulo = _label(27, Color(0.9, 0.75, 0.45))
+	_sub = _label(9, Color(0.75, 0.7, 0.68))
 	add_child(_titulo)
 	add_child(_sub)
 

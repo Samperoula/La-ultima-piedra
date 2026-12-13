@@ -248,7 +248,7 @@ func _recoger(_id: String, cual: String, nodo: Node) -> void:
 		"rosario":
 			await Juego.decir([
 				["", "Obtienes el ROSARIO (1 carga). Está tibio, como si alguien lo acabara de rezar."],
-				["", "J = ORAR: un golpe de luz. Tres seguidos, el último pega doble."],
+				["", "J = ORAR: una oración en susurros que lanza un círculo de luz a tu alrededor. Tres seguidas, la última pega doble."],
 			])
 		"agua":
 			await Juego.decir([

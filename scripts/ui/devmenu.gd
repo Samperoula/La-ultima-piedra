@@ -1,16 +1,17 @@
 extends CanvasLayer
 ## MENÚ DE DESARROLLO (debug).
-## Se abre con el código Konami:  ↑ ↑ ↓ ↓ ← → ← →  B  A
+## Se abre con el código:  ↑ ↑ ↓ ↓ ← → ← →  C  H
 ## (en mando: cruceta + botones B y A). Se cierra con ESC o repitiendo el código.
 ##
 ## - Izquierda: lista para editar valores, saltar a cualquier nivel o final y activar/desactivar decisiones.
 ##     ↑ ↓  elegir    ← →  cambiar valor (con SHIFT cambia ×10)    E / Enter  activar
 ## - Derecha: estadísticas en vivo del estado de la partida.
 
-const CODIGO := [KEY_UP, KEY_UP, KEY_DOWN, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_LEFT, KEY_RIGHT, KEY_B, KEY_A]
+const CODIGO := [KEY_UP, KEY_UP, KEY_DOWN, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_LEFT, KEY_RIGHT, KEY_C, KEY_H]
 const CODIGO_MANDO := [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN,
 	JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_B, JOY_BUTTON_A]
-const FILAS_VISIBLES := 30
+const FILAS_VISIBLES := 20
+const MARGEN := Vector2(48, 40)  ## Zona segura: el tubo de la TV recorta los bordes
 
 ## Decisiones de la historia que se pueden activar/desactivar a mano
 const FLAGS := [
@@ -46,24 +47,25 @@ var _pie: Label
 
 
 func _ready() -> void:
-	layer = 40
+	layer = 80  # por encima de todo, incluida la pausa
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 	_fondo = ColorRect.new()
 	_fondo.color = Color(0.01, 0.02, 0.03, 0.97)
 	_fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_fondo)
-	var titulo := _label(10, Color(0.4, 1, 0.55))
+	var titulo := _label(9, Color(0.4, 1, 0.55))
 	titulo.text = "DEV MENU · Puchukai Rumi"
-	titulo.position = Vector2(8, 4)
+	titulo.position = MARGEN + Vector2(0, -12)
 	_fondo.add_child(titulo)
-	_lista = _label(10, Color(0.85, 0.85, 0.8))
-	_lista.position = Vector2(8, 20)
+	_lista = _label(9, Color(0.85, 0.85, 0.8))
+	_lista.position = MARGEN + Vector2(0, 4)
 	_fondo.add_child(_lista)
-	_stats = _label(8, Color(0.7, 0.9, 1.0))
+	_stats = _label(9, Color(0.7, 0.9, 1.0))
 	_fondo.add_child(_stats)
-	_pie = _label(8, Color(0.55, 0.55, 0.5))
+	_pie = _label(9, Color(0.55, 0.55, 0.5))
 	_pie.text = "↑↓ elegir · ←→ cambiar (SHIFT ×10) · E activar · ESC cerrar"
+	_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_fondo.add_child(_pie)
 	_construir_filas()
 
@@ -125,21 +127,24 @@ func _construir_filas() -> void:
 
 # ---------------------------------------------------------------- código Konami
 
-func _input(event: InputEvent) -> void:
+## El código se detecta en Juego (autoload en la raíz), porque las teclas no siempre
+## llegan hasta la pantalla de la TV. Juego llama a revisar_codigo() con cada tecla.
+func revisar_codigo(event: InputEvent) -> bool:
 	if event is InputEventKey and event.pressed and not event.echo:
-		var tecla: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
-		if Time.get_ticks_msec() - _ultimo > 2500:
+		var tecla: int = event.keycode if event.keycode != 0 else event.physical_keycode
+		var fisica: int = event.physical_keycode
+		if Time.get_ticks_msec() - _ultimo > 3000:
 			_progreso = 0
 		_ultimo = Time.get_ticks_msec()
-		if tecla == CODIGO[_progreso]:
+		var esperada: int = CODIGO[_progreso]
+		if tecla == esperada or fisica == esperada:
 			_progreso += 1
 		else:
-			_progreso = 1 if tecla == CODIGO[0] else 0
+			_progreso = 1 if (tecla == CODIGO[0] or fisica == CODIGO[0]) else 0
 		if _progreso == CODIGO.size():
 			_progreso = 0
 			_alternar()
-			get_viewport().set_input_as_handled()
-			return
+			return true
 	elif event is InputEventJoypadButton and event.pressed:
 		if event.button_index == CODIGO_MANDO[_progreso_mando]:
 			_progreso_mando += 1
@@ -148,9 +153,15 @@ func _input(event: InputEvent) -> void:
 		if _progreso_mando == CODIGO_MANDO.size():
 			_progreso_mando = 0
 			_alternar()
+			return true
+	return false
+
+
+func _input(event: InputEvent) -> void:
+	if abierto:
+		if revisar_codigo(event):  # repetir el código también lo cierra
 			get_viewport().set_input_as_handled()
 			return
-	if abierto:
 		_navegar(event)
 		get_viewport().set_input_as_handled()  # nada llega al juego mientras está abierto
 
@@ -357,9 +368,9 @@ func _pintar() -> void:
 
 func _pintar_stats() -> void:
 	var tam: Vector2 = _fondo.size
-	_stats.position = Vector2(tam.x * 0.56, 20)
-	_stats.size.x = tam.x * 0.42
-	_pie.position = Vector2(8, tam.y - 14)
+	_stats.position = Vector2(tam.x * 0.53, MARGEN.y + 4)
+	_stats.size.x = tam.x * 0.47 - MARGEN.x
+	_pie.position = Vector2(MARGEN.x, tam.y - MARGEN.y - 2)
 	var s := "ESCENA: %s\n" % (Juego.escena_actual.get_file().get_basename() if Juego.escena_actual != "" else "(menú)")
 	s += "Vida %d · Alma %d · Sospecha %d\n" % [Estado.vida, Estado.alma, Estado.sospecha]
 	s += "Aceite %d · Agua %d · Rosario %d\n" % [Estado.aceite, Estado.agua_bendita, Estado.rosario]
@@ -385,7 +396,7 @@ func _pintar_stats() -> void:
 	s += "· Final probable: %s\n" % _final_probable()
 	s += "\nCLÁUSULAS (%d)\n" % Estado.clausulas.size()
 	for c in Estado.clausulas:
-		s += "· %s\n" % c.left(34)
+		s += "· %s\n" % c.left(28)
 	_stats.text = s
 
 

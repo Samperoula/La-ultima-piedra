@@ -67,7 +67,7 @@ func recibir_golpe(dano: int, desde: Vector2, tipo_golpe: String) -> void:
 		_:
 			if Time.get_ticks_msec() / 1000.0 - _aviso_mostrado > 3.0:
 				_aviso_mostrado = Time.get_ticks_msec() / 1000.0
-				Efectos.texto(self, global_position + Vector2(0, -36), "¡Es de piedra!", Color(0.85, 0.8, 0.75), 7)
+				Efectos.texto(self, global_position + Vector2(0, -36), "¡Es de piedra!", Color(0.85, 0.8, 0.75), 9)
 				Juego.hud.combate.avisar("Orar no le hace daño. Usa las piedras colgantes.", 2.5)
 			Sonido.tocar("piedra", 1.6)
 	_destello = 0.08
@@ -115,7 +115,7 @@ func _atacar(nombre: String, dir: Vector2) -> void:
 func _embestir(hacia: Vector2) -> void:
 	var dir := hacia.normalized()
 	mirar(dir)
-	Efectos.texto(self, global_position + Vector2(0, -36), "¡GRRR!", Color(1, 0.4, 0.3), 8)
+	Efectos.texto(self, global_position + Vector2(0, -36), "¡GRRR!", Color(1, 0.4, 0.3), 9)
 	await preparar_ataque("embestida", dir)
 	if muerto or aturdido > 0:
 		return
@@ -132,7 +132,7 @@ func _cargar(delta: float) -> void:
 		_cancelar_carga()
 		Sonido.tocar("piedra")
 		Efectos.sacudir(self, 4.0, 0.3)
-		Efectos.texto(self, global_position + Vector2(0, -36), "¡Se estrella!", Color(1, 0.9, 0.4), 8)
+		Efectos.texto(self, global_position + Vector2(0, -36), "¡Se estrella!", Color(1, 0.9, 0.4), 9)
 		aturdir(2.0)
 	elif _recorrido_carga >= 120.0:
 		_cancelar_carga()
@@ -184,7 +184,7 @@ func _soltar_piedra(i: int) -> void:
 	if global_position.distance_to(p.sombra) <= RADIO_SOMBRA + 6.0:
 		_impacto(p)
 	else:
-		Efectos.texto(self, p.sombra + Vector2(0, -10), "¡Falló!", Color(0.8, 0.8, 0.8), 8)
+		Efectos.texto(self, p.sombra + Vector2(0, -10), "¡Falló!", Color(0.8, 0.8, 0.8), 9)
 		Juego.hud.combate.avisar("Atráelo bajo la sombra y atúrdelo con el farol (K) antes de cortar.", 3.0)
 		await get_tree().create_timer(4.0, false).timeout
 		if is_instance_valid(self) and not muerto:
@@ -192,7 +192,7 @@ func _soltar_piedra(i: int) -> void:
 
 
 func _volver_a_colgar(p: Dictionary) -> void:
-	Efectos.texto(self, p.sombra + Vector2(0, -24), "Los cargadores cuelgan otra piedra…", Color(0.8, 0.75, 0.7), 7)
+	Efectos.texto(self, p.sombra + Vector2(0, -24), "Los cargadores cuelgan otra piedra…", Color(0.8, 0.75, 0.7), 9)
 	p.sprite.position.y = p.y_original
 	p.cuerda.visible = true
 	p.colgada = true
@@ -203,7 +203,7 @@ func _impacto(p: Dictionary) -> void:
 	vida = restantes
 	_mostrar_barra = 0
 	Juego.hud.combate.actualizar_jefe(restantes)
-	Efectos.texto(self, global_position + Vector2(0, -40), "¡CRASH!", Color(1, 0.6, 0.3), 12)
+	Efectos.texto(self, global_position + Vector2(0, -40), "¡CRASH!", Color(1, 0.6, 0.3), 9)
 	Efectos.camara_lenta(self, 0.25, 0.25)
 	p.sprite.visible = false
 	if restantes <= 0:
@@ -256,4 +256,4 @@ class Sombras extends Node2D:
 			draw_arc(Vector2.ZERO, jefe.RADIO_SOMBRA, 0, TAU, 24, Color(0, 0, 0, 0.6), 1.0)
 			draw_set_transform(Vector2.ZERO)
 			if i == piedra_marcada:
-				draw_string(fuente, p.sombra + Vector2(-18, -26), "E  Cortar", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1, 0.95, 0.7))
+				draw_string(fuente, p.sombra + Vector2(-18, -26), "E  Cortar", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1, 0.95, 0.7))

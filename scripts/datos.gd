@@ -15,8 +15,10 @@ const SOSPECHA_POR_PATRULLA := 8
 # "aviso" = segundos que la marca roja tarda en llenarse (más alto = más fácil de esquivar).
 
 ## Cantuña
-const ORAR_DANO := 10            ## Golpe de luz (J). El tercer golpe seguido hace el doble.
-const ORAR_ESPERA := 0.38
+const ORAR_DANO := 10            ## Oración (J): onda de luz en círculo alrededor de Cantuña.
+const ORAR_ESPERA := 0.5         ##   El tercer rezo seguido hace el doble y llega más lejos.
+const ORAR_RADIO := 26.0
+const ORAR_RADIO_FUERTE := 36.0
 const FAROL_DANO := 8            ## Destello en cono (K): daña y aturde. Gasta 1 aceite.
 const FAROL_ATURDE := 1.8
 const FAROL_ESPERA := 0.9
