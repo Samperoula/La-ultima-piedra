@@ -61,15 +61,15 @@ scripts/ui/hud_combate.gd    Habilidades, barra del jefe y avisos
 
 ## Integrantes
 
-- (nombre) — Programación
-- (nombre) — Mecánicas
-- (nombre) — Arte
-- (nombre) — Historia y audio
+- Wesly Paul Pinela Piza — Programación
+- Luis Fabiano Mucarsel Farías — Mecánicas
+- Chelcea Lilibeth Jimenez Zambrano — Arte
+- Joshua Francisco Vizuete Malavé — Historia y audio
 
 ## Créditos y licencias
 
 - Arte pixel, personajes y TV: hechos por el equipo (Aseprite).
-- Música y efectos: (indicar autor y licencia de cada archivo de `sonidos/`).
+- Música y efectos: Laa musica fue sintetizada con scripts de python (revisar \herramientas)
 - Fuente: "Minecraft" de Idrees Hassan (https://github.com/IdreesInc/Minecraft-Font), licencia SIL Open Font License 1.1. Fan-made: no es un archivo del juego Minecraft.
 - Código: licencia del repositorio (ver `LICENSE`).
 
