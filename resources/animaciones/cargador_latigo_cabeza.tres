@@ -1,9 +1,9 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://b82iht115if4v"]
 
-[ext_resource type="Texture2D" path="res://resources/Export/Enemigo con latigo y cabeza/Enemigo con látigo y cabeza.png" id="1_sheet"]
-[ext_resource type="Texture2D" path="res://resources/Export/Enemigo con latigo y cabeza/Enemigo con látigo y cabeza abajo.png" id="2_sheet"]
-[ext_resource type="Texture2D" path="res://resources/Export/Enemigo con latigo y cabeza/Enemigo con látigo y cabeza arriba.png" id="3_sheet"]
-[ext_resource type="Texture2D" path="res://resources/Export/Enemigo con latigo y cabeza/Enemigo con látigo y cabeza de lado.png" id="4_sheet"]
+[ext_resource type="Texture2D" uid="uid://evidilhixrr" path="res://resources/Export/Enemigo con latigo y cabeza/Enemigo con látigo y cabeza.png" id="1_sheet"]
+[ext_resource type="Texture2D" uid="uid://mh1g1lj27phs" path="res://resources/Export/Enemigo con latigo y cabeza/Enemigo con látigo y cabeza abajo.png" id="2_sheet"]
+[ext_resource type="Texture2D" uid="uid://b4qmwvpt1r8fw" path="res://resources/Export/Enemigo con latigo y cabeza/Enemigo con látigo y cabeza arriba.png" id="3_sheet"]
+[ext_resource type="Texture2D" uid="uid://beylh2pa66uft" path="res://resources/Export/Enemigo con latigo y cabeza/Enemigo con látigo y cabeza de lado.png" id="4_sheet"]
 
 [sub_resource type="AtlasTexture" id="down_0"]
 atlas = ExtResource("2_sheet")

@@ -1,9 +1,9 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://cq0hok7eo8biq"]
 
-[ext_resource type="Texture2D" path="res://resources/Export/Enemigo con mascara/Enemigo con máscara.png" id="1_sheet"]
-[ext_resource type="Texture2D" path="res://resources/Export/Enemigo con mascara/Enemigo con máscara abajo.png" id="2_sheet"]
-[ext_resource type="Texture2D" path="res://resources/Export/Enemigo con mascara/Enemigo con máscara arriba.png" id="3_sheet"]
-[ext_resource type="Texture2D" path="res://resources/Export/Enemigo con mascara/Enemigo con máscara de lado.alt.png" id="4_sheet"]
+[ext_resource type="Texture2D" uid="uid://ybkk67ko34ji" path="res://resources/Export/Enemigo con mascara/Enemigo con máscara.png" id="1_sheet"]
+[ext_resource type="Texture2D" uid="uid://djmlwe2e861ae" path="res://resources/Export/Enemigo con mascara/Enemigo con máscara abajo.png" id="2_sheet"]
+[ext_resource type="Texture2D" uid="uid://brkngtabrrejp" path="res://resources/Export/Enemigo con mascara/Enemigo con máscara arriba.png" id="3_sheet"]
+[ext_resource type="Texture2D" uid="uid://dtb0fsvvr3cnm" path="res://resources/Export/Enemigo con mascara/Enemigo con máscara de lado.alt.png" id="4_sheet"]
 
 [sub_resource type="AtlasTexture" id="down_0"]
 atlas = ExtResource("2_sheet")

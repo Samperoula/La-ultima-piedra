@@ -8,14 +8,12 @@
 [ext_resource type="Script" uid="uid://cu8fan67spiy1" path="res://scripts/objetos/interactuable.gd" id="Interaccion"]
 [ext_resource type="PackedScene" uid="uid://br16k077w2e6d" path="res://escenas/player.tscn" id="Jugador"]
 [ext_resource type="Script" uid="uid://dsvquyyj0cpui" path="res://scripts/niveles/nivel4_atrio.gd" id="Nivel"]
+[ext_resource type="Texture2D" uid="uid://dugr3nua76a74" path="res://resources/Export/Instrumentos/matraca.png" id="obj_1"]
+[ext_resource type="Texture2D" uid="uid://15f10snrdj8k" path="res://resources/Export/Instrumentos/quena.png" id="obj_2"]
 [ext_resource type="Script" uid="uid://cr2dhckx0i3vf" path="res://scripts/objetos/luz_vela.gd" id="Titilar"]
 [ext_resource type="Texture2D" uid="uid://dso5u74u7drfc" path="res://resources/Export/Nivel2-3/velas apagadas.png" id="VelasOff"]
 [ext_resource type="Texture2D" uid="uid://b6oyq2gwyssuj" path="res://resources/Export/Nivel2-3/velas encendidas.png" id="VelasOn"]
 [ext_resource type="PackedScene" path="res://escenas/objetos/vigia.tscn" id="Vigia"]
-[ext_resource type="Texture2D" path="res://resources/Export/Instrumentos/bombo.png" id="obj_0"]
-[ext_resource type="Texture2D" path="res://resources/Export/Instrumentos/matraca.png" id="obj_1"]
-[ext_resource type="Texture2D" path="res://resources/Export/Instrumentos/quena.png" id="obj_2"]
-[ext_resource type="Texture2D" path="res://resources/Export/Instrumentos/rondador.png" id="obj_3"]
 
 [sub_resource type="Gradient" id="GradienteVela"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
@@ -74,11 +72,11 @@ texture = ExtResource("AltarExtras")
 [node name="VelasEncendidas" type="Node2D" parent="Altar" unique_id=2033226908]
 
 [node name="Izquierda" type="Sprite2D" parent="Altar/VelasEncendidas" unique_id=1466264087]
-position = Vector2(-11, -17)
+position = Vector2(-11, -12)
 texture = ExtResource("VelasOn")
 
 [node name="Derecha" type="Sprite2D" parent="Altar/VelasEncendidas" unique_id=2011111538]
-position = Vector2(11, -17)
+position = Vector2(11, -13)
 texture = ExtResource("VelasOn")
 flip_h = true
 
@@ -89,6 +87,7 @@ energy = 0.8
 texture = SubResource("LuzVela")
 texture_scale = 1.4
 script = ExtResource("Titilar")
+metadata/_edit_lock_ = true
 
 [node name="VelasApagadas" type="Node2D" parent="Altar" unique_id=1973275966]
 visible = false
@@ -132,29 +131,17 @@ estilo = "diablo"
 position = Vector2(0, -22)
 sprite_frames = ExtResource("DiabloFrames")
 
-[editable path="Diablo"]
+[node name="Instrumentos" type="Node2D" parent="." unique_id=1375523547]
 
-[node name="Instrumentos" type="Node2D" parent="."]
-
-[node name="Bombo1" type="Sprite2D" parent="Instrumentos"]
-position = Vector2(568, 136)
-flip_h = true
+[node name="Matraca1" type="Sprite2D" parent="Instrumentos" unique_id=249889608]
 modulate = Color(0.92, 0.9, 0.88, 1)
-texture = ExtResource("obj_0")
-
-[node name="Matraca1" type="Sprite2D" parent="Instrumentos"]
 position = Vector2(280, 136)
-modulate = Color(0.92, 0.9, 0.88, 1)
 texture = ExtResource("obj_1")
 
-[node name="Quena1" type="Sprite2D" parent="Instrumentos"]
+[node name="Quena1" type="Sprite2D" parent="Instrumentos" unique_id=1655636451]
+modulate = Color(0.92, 0.9, 0.88, 1)
 position = Vector2(344, 200)
-flip_h = true
-modulate = Color(0.92, 0.9, 0.88, 1)
 texture = ExtResource("obj_2")
-
-[node name="Rondador1" type="Sprite2D" parent="Instrumentos"]
-position = Vector2(104, 136)
 flip_h = true
-modulate = Color(0.92, 0.9, 0.88, 1)
-texture = ExtResource("obj_3")
+
+[editable path="Diablo"]
