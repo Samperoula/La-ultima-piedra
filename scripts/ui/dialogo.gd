@@ -9,14 +9,14 @@ const PERFILES := {
 	"Fraile": preload("res://resources/Export/Ui/dialogo/Fraile perfil.png"),
 	"Diablo": preload("res://resources/Export/Ui/dialogo/Diablo perfil.png"),
 	"Hombre elegante": preload("res://resources/Export/Ui/dialogo/Diablo perfil.png"),
+	"Capataz": preload("res://resources/Export/Ui/dialogo/Capataz perfil.png"),
+	"Obrero": preload("res://resources/Export/Ui/dialogo/Hombre atorado perfil.png"),
+	"Contrato": preload("res://resources/Export/Ui/dialogo/Contrato perfil.png"),
+	"Carta": preload("res://resources/Export/Ui/dialogo/Carta perfil.png"),
 }
 const CARAS := {
-	"Obrero": preload("res://resources/personajes/obrero.png"),
-	"Capataz": preload("res://resources/derivados/capataz.png"),
 	"Alma en pena": preload("res://resources/personajes/alma.png"),
 	"Escribano": preload("res://resources/personajes/escribano.png"),
-	"Carta": preload("res://resources/letter.png"),
-	"Contrato": preload("res://resources/letter.png"),
 }
 
 @export_range(5.0, 60.0, 1.0) var letras_por_segundo := 45.0

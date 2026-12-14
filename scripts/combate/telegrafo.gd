@@ -46,7 +46,9 @@ var _brillo: Node2D  ## Capa aditiva: borde que resplandece y chispas antes del 
 
 func _ready() -> void:
 	material = Efectos.sin_sombra()
-	z_index = 2
+	# La marca va EN EL SUELO: debajo de Cantuña, enemigos y objetos (encima de las baldosas)
+	z_as_relative = false
+	z_index = -1
 	_brillo = Node2D.new()
 	_brillo.material = Efectos.brillo()
 	_brillo.draw.connect(_dibujar_brillo)

@@ -33,6 +33,9 @@ static func fuego(desde: Vector2, direccion: Vector2, rapidez: float, p_dano: in
 	return p
 
 
+const FRASCO := preload("res://resources/Export/Ui/items/Agua bendita.png")
+
+
 static func frasco(desde: Vector2, hasta: Vector2) -> Proyectil:
 	var p := Proyectil.new()
 	p.position = desde
@@ -108,8 +111,12 @@ func _apagar() -> void:
 
 func _draw() -> void:
 	if de_jugador:
-		draw_rect(Rect2(-2, -3, 4, 6), color)
-		draw_rect(Rect2(-1, -5, 2, 2), Color(0.9, 0.9, 0.9))
+		# El frasco que vuela es el sprite del agua bendita (gira en el aire)
+		var tex := FRASCO
+		var esc := 10.0 / maxf(tex.get_width(), tex.get_height())
+		draw_set_transform(Vector2.ZERO, _t * 9.0, Vector2(esc, esc))
+		draw_texture(tex, -tex.get_size() / 2.0)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
 	draw_circle(Vector2.ZERO, radio + 3.0 + sin(_t * 40.0), Color(color, 0.18))  # halo que vibra
 	draw_circle(Vector2.ZERO, radio + 1.5, Color(color, 0.35))

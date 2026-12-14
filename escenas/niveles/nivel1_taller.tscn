@@ -6,7 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://cxgf74blcjrs6" path="res://resources/Export/Nivel1/tortuga.final.pixel.png" id="3_wyw6d"]
 [ext_resource type="Script" uid="uid://cu8fan67spiy1" path="res://scripts/objetos/interactuable.gd" id="4_i"]
 [ext_resource type="SpriteFrames" path="res://resources/animaciones/diablo_mapa.tres" id="7_d"]
-[ext_resource type="Texture2D" uid="uid://biylxfggsn1so" path="res://resources/letter.png" id="8_c"]
+[ext_resource type="Texture2D" path="res://resources/Export/Ui/items/Carta.png" id="8_c"]
 [ext_resource type="Texture2D" path="res://resources/Export/Nivel1/Plano.png" id="9_i"]
 [ext_resource type="Shader" path="res://scripts/ui/contorno.gdshader" id="9_contorno"]
 
@@ -205,6 +205,18 @@ texture = ExtResource("3_8utd8")
 [sub_resource type="TileSet" id="TileSet_1j6jb"]
 sources/2 = SubResource("TileSetAtlasSource_pyaeb")
 
+
+[sub_resource type="Gradient" id="GradienteLuzDiablo"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="LuzDiablo"]
+gradient = SubResource("GradienteLuzDiablo")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
 [node name="Nivel1Taller" type="Node2D" unique_id=744368501]
 script = ExtResource("2_n")
 limites = Rect2(32, -4, 256, 201)
@@ -319,6 +331,13 @@ offset = Vector2(0, -22.5)
 sprite_frames = ExtResource("7_d")
 animation = &"idle"
 autoplay = "idle"
+
+[node name="Luz" type="PointLight2D" parent="HombreElegante"]
+position = Vector2(0, -18)
+color = Color(1, 0.55, 0.45, 1)
+energy = 1.1
+texture = SubResource("LuzDiablo")
+texture_scale = 1.1
 
 [node name="Mesa" type="Area2D" parent="." unique_id=703819725]
 position = Vector2(83, 143)

@@ -12,6 +12,13 @@ class_name Escenario
 ##   (paredes, muebles y lo que proyecta la sombra, para que su cara iluminada no quede negra)
 
 const LUZ_SIN_SOMBRA := 2
+## Máscaras de los OCLUSORES (qué luz los "ve"):
+##   SOMBRA_FUERTE = paredes y enemigos: tapan toda la luz.
+##   SOMBRA_SUAVE  = objetos que no llegan al techo (muebles, adornos): solo tapan la mitad.
+## Cantuña lleva dos luces juntas: una solo choca con paredes y enemigos y otra choca con todo,
+## así detrás de un objeto queda media luz (sombra tenue) y detrás de una pared, oscuridad.
+const SOMBRA_FUERTE := 1
+const SOMBRA_SUAVE := 2
 const ALTO_SOLIDO := 18.0   ## Desde esta altura (px) un adorno es sólido; si no, solo frena
 const CONTENEDORES := ["Decoracion", "Restos", "Instrumentos"]
 const NO_TOCAR := ["Fuego", "Cuerda1", "Cuerda2", "Cuerda3", "Piedra1", "Piedra2", "Piedra3",
@@ -32,7 +39,8 @@ const INSTRUMENTOS_POR_NIVEL := {"nivel1_taller": 2, "nivel2_cantera": 6, "nivel
 static func preparar(nivel: Node2D) -> void:
 	nivel.y_sort_enabled = true
 	_capas_de_mapa(nivel)
-	_repartir_objetos(nivel)
+	# Los instrumentos y objetos ya están como NODOS en cada escena (nodo "Instrumentos"),
+	# colocados con herramientas/colocar_objetos.gd. Aquí solo se les da cuerpo y orden.
 	for hijo in nivel.get_children():
 		_preparar_nodo(nivel, hijo)
 	for nombre in CONTENEDORES:
@@ -87,6 +95,9 @@ static func _oclusores_de_baldosas(capa: TileMapLayer) -> void:
 	var ts := capa.tile_set
 	if ts.get_occlusion_layers_count() == 0:
 		ts.add_occlusion_layer()
+	# Paredes: sombra fuerte. Muebles en mapa de baldosas: sombra suave.
+	var nombre := String(capa.name).to_lower()
+	ts.set_occlusion_layer_light_mask(0, SOMBRA_SUAVE if "mueble" in nombre else SOMBRA_FUERTE)
 	for i in ts.get_source_count():
 		var fuente := ts.get_source(ts.get_source_id(i)) as TileSetAtlasSource
 		if fuente == null:
@@ -112,14 +123,17 @@ static func _oclusores_de_cuerpo(cuerpo: Node) -> void:
 			occ.closed = c.build_mode == CollisionPolygon2D.BUILD_SOLIDS
 			o.occluder = occ
 			o.position = c.position
+			# contornos de la sala = paredes (fuerte); polígonos sólidos = muebles (suave)
+			o.occluder_light_mask = SOMBRA_SUAVE if occ.closed else SOMBRA_FUERTE
 			cuerpo.add_child(o)
 		elif c is CollisionShape2D and c.shape is RectangleShape2D:
 			var r: Vector2 = c.shape.size / 2.0
-			_oclusor_rect(cuerpo, c.position, r)
+			_oclusor_rect(cuerpo, c.position, r, SOMBRA_SUAVE)
 
 
-static func _oclusor_rect(padre: Node, centro: Vector2, medio: Vector2) -> void:
+static func _oclusor_rect(padre: Node, centro: Vector2, medio: Vector2, mascara := SOMBRA_SUAVE) -> void:
 	var o := LightOccluder2D.new()
+	o.occluder_light_mask = mascara
 	var occ := OccluderPolygon2D.new()
 	occ.polygon = PackedVector2Array([centro + Vector2(-medio.x, -medio.y), centro + Vector2(medio.x, -medio.y),
 		centro + Vector2(medio.x, medio.y), centro + Vector2(-medio.x, medio.y)])
@@ -268,6 +282,9 @@ static func _adorno(s: Sprite2D) -> void:
 		_oclusor_rect(s, Vector2(0, 0), Vector2(ancho / 2.0, 3))
 		s.light_mask = LUZ_SIN_SOMBRA
 	else:
+		# Se camina por ENCIMA: va pegado al suelo, siempre debajo de Cantuña y los enemigos
+		s.z_as_relative = false
+		s.z_index = -1
 		var zona := Area2D.new()
 		zona.name = "Frena"
 		zona.collision_layer = 0
@@ -286,6 +303,10 @@ static func _adorno(s: Sprite2D) -> void:
 # ---------------------------------------------------------------- instrumentos
 
 ## Reparte instrumentos andinos y objetos de "Extras" por el suelo libre del nivel.
+static func repartir_objetos(nivel: Node2D) -> void:
+	_repartir_objetos(nivel)
+
+
 static func _repartir_objetos(nivel: Node2D) -> void:
 	var clave := String(nivel.scene_file_path).get_file().get_basename()
 	if not INSTRUMENTOS_POR_NIVEL.has(clave) or nivel.has_node("Instrumentos"):
@@ -392,7 +413,20 @@ static func _suelo_libre(nivel: Node2D, rng: RandomNumberGenerator) -> Array[Vec
 				if en_pilar:
 					continue
 			q.transform = Transform2D(0, p)
-			if espacio.intersect_shape(q, 1).is_empty():
+			if not espacio.intersect_shape(q, 1).is_empty():
+				continue
+			# Junto a las paredes y en las esquinas, no en medio del paso
+			var muros := 0
+			var ejes := {}
+			for d in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+				var rq := PhysicsRayQueryParameters2D.create(p, p + d * 26.0, 1)
+				if not espacio.intersect_ray(rq).is_empty():
+					muros += 1
+					ejes[absf(d.x) > 0] = true
+			if muros == 0:
+				continue
+			res.append(p)
+			if ejes.size() == 2:   # esquina: doble probabilidad
 				res.append(p)
 	return res
 
@@ -424,4 +458,50 @@ static func _luz_con_sombras(nivel: Node2D) -> void:
 	luz.shadow_filter = Light2D.SHADOW_FILTER_PCF5
 	luz.shadow_filter_smooth = 1.5
 	luz.range_item_cull_mask = 1 | LUZ_SIN_SOMBRA
-	luz.shadow_item_cull_mask = 1  # paredes, muebles y quien tapa la luz no se oscurecen a sí mismos
+	luz.shadow_item_cull_mask = SOMBRA_FUERTE          # esta luz solo choca con paredes y enemigos
+	if not luz.has_node("LuzSuave"):
+		var gemela := LuzGemela.new()                # y su gemela choca también con los objetos
+		gemela.name = "LuzSuave"
+		luz.add_child(gemela)
+	# Luz ambiental (velas, antorchas…): también proyecta sombras
+	for l in nivel.find_children("*", "PointLight2D", true, false):
+		if l == luz or l.get_parent() == luz or j.is_ancestor_of(l):
+			continue
+		l.shadow_enabled = true
+		l.shadow_color = Color(0, 0, 0, 0.6)
+		l.shadow_filter = Light2D.SHADOW_FILTER_PCF5
+		l.shadow_filter_smooth = 1.0
+		l.shadow_item_cull_mask = SOMBRA_FUERTE | SOMBRA_SUAVE
+		l.range_item_cull_mask = 1 | LUZ_SIN_SOMBRA
+
+
+## Copia de la luz de Cantuña que choca con TODO (paredes, enemigos y objetos).
+## Se reparte la energía: 60 % luz "fuerte" + 40 % esta → detrás de un objeto queda 60 % de luz.
+class LuzGemela extends PointLight2D:
+	const PARTE := 0.4
+	var _energia_total := -1.0
+
+	func _ready() -> void:
+		shadow_enabled = true
+		shadow_color = Color(0, 0, 0, 0.85)
+		shadow_filter = Light2D.SHADOW_FILTER_PCF5
+		shadow_filter_smooth = 1.5
+		shadow_item_cull_mask = 1 | 2
+		range_item_cull_mask = 1 | 2
+
+	func _process(_delta: float) -> void:
+		var madre := get_parent() as PointLight2D
+		if madre == null:
+			return
+		texture = madre.texture
+		texture_scale = madre.texture_scale
+		color = madre.color
+		enabled = madre.enabled
+		offset = madre.offset
+		# la madre conserva su energía "de diseño"; aquí se divide entre las dos
+		var total := madre.get_meta("energia_total", madre.energy) as float
+		if not madre.has_meta("energia_total") or absf(madre.energy - total * (1.0 - PARTE)) > 0.001:
+			total = madre.energy
+			madre.set_meta("energia_total", total)
+			madre.energy = total * (1.0 - PARTE)
+		energy = total * PARTE

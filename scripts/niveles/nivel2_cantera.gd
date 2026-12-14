@@ -42,8 +42,14 @@ func _al_entrar_oferta(cuerpo: Node2D) -> void:
 		_oferta_diablo()
 
 
+var _arena_usada := false  ## la puerta del Capataz solo se dispara (y suena) una vez
+
+
 func _al_entrar_arena(cuerpo: Node2D) -> void:
+	if _arena_usada:
+		return
 	if cuerpo == jugador and Juego.jugador_puede_moverse() and not Estado.flag("piedra_marcada"):
+		_arena_usada = true
 		_arena_capataz()
 
 

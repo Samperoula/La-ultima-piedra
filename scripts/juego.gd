@@ -36,6 +36,8 @@ func registrar(p_contenedor: Node, p_hud: CanvasLayer, p_dialogo: CanvasLayer, p
 	pantalla.add_child.call_deferred(ambiente)
 	pausa = preload("res://scripts/ui/pausa.gd").new()
 	pantalla.add_child.call_deferred(pausa)
+	if not Estado.cambio.is_connected(_revisar_sospecha):
+		Estado.cambio.connect(_revisar_sospecha)
 	devmenu = preload("res://scripts/ui/devmenu.gd").new()
 	pantalla.add_child.call_deferred(devmenu)
 
@@ -144,3 +146,17 @@ func _soltar() -> void:
 func _input(event: InputEvent) -> void:
 	if devmenu and is_instance_valid(devmenu) and devmenu.revisar_codigo(event):
 		get_viewport().set_input_as_handled()
+
+
+# ---------------- Aviso de sospecha alta ----------------
+var _aviso_sospecha := false
+
+func _revisar_sospecha() -> void:
+	var limite := Estado.SOSPECHA_MAX * 0.5
+	if Estado.sospecha > limite and not _aviso_sospecha:
+		_aviso_sospecha = true
+		Sonido.tocar("descubierto", 0.8)
+		if hud and hud.get("combate"):
+			hud.combate.avisar("¡SOSPECHA ALTA! El Diablo te está notando. Que no te vean los vigías ni su mirada: camina con SHIFT y escóndete.", 6.0)
+	elif Estado.sospecha < limite * 0.8:
+		_aviso_sospecha = false

@@ -75,10 +75,14 @@ func _draw() -> void:
 
 	if _aviso_t > 0 and _aviso != "":
 		var a := clampf(_aviso_t * 2.0, 0, 1)
-		var w := _fuente.get_string_size(_aviso, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 16
-		var r := Rect2((tam.x - w) / 2.0, tam.y * 0.68, w, 20)
-		draw_rect(r, Color(0, 0, 0, 0.7 * a))
-		draw_string(_fuente, r.position + Vector2(8, 14), _aviso, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1, 0.9, 0.6, a))
+		# Se parte en varias líneas si no cabe dentro de la zona segura de la TV
+		var max_w := tam.x - MARGEN.x * 2.0 - 16.0
+		var una := _fuente.get_string_size(_aviso, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
+		var w := minf(una, max_w) + 16.0
+		var tam_txt := _fuente.get_multiline_string_size(_aviso, HORIZONTAL_ALIGNMENT_CENTER, max_w, 9)
+		var r := Rect2(((tam.x - w) / 2.0), tam.y * 0.62, w, tam_txt.y + 10.0)
+		draw_rect(r, Color(0, 0, 0, 0.75 * a))
+		draw_multiline_string(_fuente, r.position + Vector2(8, 13), _aviso, HORIZONTAL_ALIGNMENT_CENTER, w - 16.0, 9, -1, Color(1, 0.9, 0.6, a))
 
 	if not Estado.tiene_herramientas or not get_parent().visible:
 		return

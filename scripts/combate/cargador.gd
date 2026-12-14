@@ -13,6 +13,14 @@ extends EnemigoBase
 @export var velocidad := 30.0       ## Velocidad de patrulla
 @export var enemigo := "cargador"   ## "cargador" o "latigo" (vigía con látigo: alcance más largo)
 @export var apariencia: SpriteFrames
+@export var tipo_al_azar := true   ## Elige uno de los 4 demonios del equipo al azar (y su ataque)
+
+const TIPOS := [
+	["cargador", preload("res://resources/animaciones/cargador.tres")],
+	["cargador", preload("res://resources/animaciones/cargador_mascara.tres")],
+	["latigo", preload("res://resources/animaciones/cargador_latigo.tres")],
+	["latigo", preload("res://resources/animaciones/cargador_latigo_cabeza.tres")],
+]
 
 enum Modo { PATRULLA, PERSIGUE, ATACA, VUELVE }
 var modo := Modo.PATRULLA
@@ -25,6 +33,10 @@ var _sin_ver := 0.0
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
+	if tipo_al_azar and not Engine.is_editor_hint():
+		var t: Array = TIPOS.pick_random()
+		enemigo = t[0]
+		apariencia = t[1]
 	tipo = enemigo
 	super._ready()
 	_inicio = position

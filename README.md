@@ -72,3 +72,13 @@ scripts/ui/hud_combate.gd    Habilidades, barra del jefe y avisos
 - Música y efectos: (indicar autor y licencia de cada archivo de `sonidos/`).
 - Fuente: "Minecraft" de Idrees Hassan (https://github.com/IdreesInc/Minecraft-Font), licencia SIL Open Font License 1.1. Fan-made: no es un archivo del juego Minecraft.
 - Código: licencia del repositorio (ver `LICENSE`).
+
+## Tráiler
+
+El tráiler no es un video editado: es el propio juego jugándose solo según un guion
+(`scripts/trailer.gd`), al estilo de los tráileres de Undertale.
+
+- **Verlo en el navegador:** `docs/trailer/index.html` (clic para empezar; dura ~1:28).
+- **Verlo desde Godot:** `godot --path . -- --trailer`
+- **Renderizarlo a video** (cuadro por cuadro, con audio): `bash herramientas/renderizar_trailer.sh`
+  → `trailer_render/trailer_16x9.mp4` (1920×1080) y `trailer_render/trailer_9x16.mp4` (1080×1920, Instagram).

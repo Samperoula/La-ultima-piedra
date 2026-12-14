@@ -31,10 +31,16 @@ func _ready() -> void:
 	vida = restantes
 	var anim := AnimatedSprite2D.new()
 	anim.name = "Animacion"
-	anim.sprite_frames = preload("res://resources/animaciones/capataz.tres")
+	# Arte del equipo (Personajes/Capataz.aseprite, 32×32): una sola imagen para todas las direcciones
+	var frames := SpriteFrames.new()
+	var tex := preload("res://resources/Export/Personajes/Capataz.png")
+	for a in ["idle", "down", "up", "right"]:
+		if not frames.has_animation(a):
+			frames.add_animation(a)
+		frames.add_frame(a, tex)
+	anim.sprite_frames = frames
 	anim.set_script(preload("res://scripts/objetos/animacion_enemigo.gd"))
-	anim.scale = Vector2(2, 2)
-	anim.position = Vector2(0, -14)
+	anim.position = Vector2(0, -15)
 	add_child(anim)
 	animacion = anim
 	anim.play("idle")

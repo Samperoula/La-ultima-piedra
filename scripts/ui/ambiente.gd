@@ -40,7 +40,7 @@ func _ready() -> void:
 	add_child(_destello)
 
 	_cara = TextureRect.new()
-	_cara.texture = preload("res://resources/Export/Ui/dialogo/Diablo perfil.png")
+	_cara.texture = preload("res://resources/Export/Ui/dialogo/Diablo sin dialogo.png")
 	_cara.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_cara.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_cara.set_anchors_preset(Control.PRESET_FULL_RECT)

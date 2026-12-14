@@ -100,9 +100,39 @@ func preparar_ataque(nombre: String, hacia: Vector2 = Vector2.ZERO) -> bool:
 	if d.forma == "linea":
 		ataque_actual.direccion = hacia if hacia != Vector2.ZERO else Vector2.RIGHT
 	add_child(ataque_actual)
+	_animar_carga(float(d.get("aviso", 0.6)))
 	var golpeo: bool = await ataque_actual.termino
 	ataque_actual = null
+	_animar_golpe(hacia)
 	return golpeo
+
+
+var _golpeando := false
+
+
+## Antes del golpe: el demonio se agazapa y se enciende en rojo (se lee el ataque).
+func _animar_carga(aviso: float) -> void:
+	if animacion == null:
+		return
+	var t := create_tween().set_parallel()
+	t.tween_property(animacion, "scale", Vector2(1.12, 0.88), aviso * 0.8).set_trans(Tween.TRANS_SINE)
+	t.tween_property(animacion, "self_modulate", Color(1.6, 0.55, 0.45), aviso * 0.8)
+
+
+## El golpe: estocada rápida hacia Cantuña y vuelve a su forma.
+func _animar_golpe(hacia: Vector2) -> void:
+	if animacion == null or not is_instance_valid(animacion):
+		return
+	var base := Vector2(0, animacion.position.y)
+	var d := hacia.normalized() if hacia != Vector2.ZERO else Vector2.ZERO
+	_golpeando = true
+	var t := create_tween()
+	t.tween_property(animacion, "scale", Vector2(0.9, 1.15), 0.06)
+	t.parallel().tween_property(animacion, "position", base + d * 6.0, 0.06)
+	t.tween_property(animacion, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(animacion, "position", base, 0.14)
+	t.parallel().tween_property(animacion, "self_modulate", Color.WHITE, 0.2)
+	t.tween_callback(func(): _golpeando = false)
 
 
 ## Mueve con empuje y aturdimiento ya resueltos. Devuelve true si puede pensar este cuadro.
@@ -121,7 +151,7 @@ func procesar_base(delta: float) -> bool:
 		if animacion:
 			animacion.position.x = sin(Time.get_ticks_msec() / 30.0) * 0.8
 		return false
-	if animacion:
+	if animacion and not _golpeando:
 		animacion.position.x = 0
 	return true
 

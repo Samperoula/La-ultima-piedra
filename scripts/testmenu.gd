@@ -30,6 +30,11 @@ func _ready() -> void:
 	$Volumen.inicializar(Sonido.volumen)
 	var brillo: float = tubo.get_shader_parameter("brillo")
 	$Brillo.inicializar(inverse_lerp(BRILLO_MIN, BRILLO_MAX, brillo) * 100.0)
+	# Tráiler: el juego se juega solo según un guion (scripts/trailer.gd)
+	if OS.has_feature("trailer") or "--trailer" in OS.get_cmdline_user_args():
+		iniciada = true
+		boton.disabled = true
+		add_child(preload("res://scripts/trailer.gd").new())
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -117,6 +122,13 @@ func _cambiar_volumen(valor: float) -> void:
 
 func _cambiar_brillo(valor: float) -> void:
 	tubo.set_shader_parameter("brillo", lerpf(BRILLO_MIN, BRILLO_MAX, valor / 100.0))
+	_intensidad_brillo(valor)
+
+
+## La perilla de brillo también cambia cuánto ilumina la pantalla a la carcasa.
+func _intensidad_brillo(valor: float) -> void:
+	if _brillo_tv:
+		_brillo_tv.set_shader_parameter("intensidad", lerpf(0.15, 2.0, valor / 100.0))
 
 
 func _pantalla_completa() -> void:
@@ -139,6 +151,7 @@ func _preparar_brillo_tv() -> void:
 	_brillo_tv.set_shader_parameter("tam_textura", tam)
 	_brillo_tv.set_shader_parameter("rect_pantalla", Vector4(28.0 / tam.x, 26.0 / tam.y, 257.0 / tam.x, 222.0 / tam.y))
 	carcasa.material = _brillo_tv
+	_intensidad_brillo(inverse_lerp(BRILLO_MIN, BRILLO_MAX, tubo.get_shader_parameter("brillo")) * 100.0)
 	_led = ShaderMaterial.new()
 	_led.shader = preload("res://scripts/ui/boton_led.gdshader")
 	boton.material = _led

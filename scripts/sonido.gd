@@ -76,7 +76,12 @@ func tocar(nombre: String, tono := 1.0) -> void:
 	_sfx[0].play()
 
 
+var musica_fija := ""   ## Si no está vacía, solo suena esta pista (la usa el tráiler). "-" = silencio.
+
+
 func ambiente(nombre: String) -> void:
+	if musica_fija != "" and nombre != musica_fija and nombre != "":
+		return
 	if nombre == _amb_actual:
 		return
 	_amb_actual = nombre

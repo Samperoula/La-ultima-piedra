@@ -6,6 +6,8 @@ signal recogido
 var tipo := "aceite"        ## "aceite" o "pagina"
 var _t := randf() * 10.0
 
+const CONTRATO := preload("res://resources/Export/Ui/items/Contrato.png")
+
 
 func _ready() -> void:
 	material = Efectos.sin_sombra()
@@ -33,9 +35,7 @@ func _draw() -> void:
 	match tipo:
 		"pagina":
 			draw_circle(Vector2(0, y), 9.0 + sin(_t * 6.0), Color(1, 0.85, 0.4, 0.25))
-			draw_rect(Rect2(-4, -5 + y, 8, 10), Color(0.95, 0.9, 0.75))
-			draw_line(Vector2(-2, -2 + y), Vector2(2, -2 + y), Color(0.4, 0.3, 0.2), 1.0)
-			draw_line(Vector2(-2, 1 + y), Vector2(2, 1 + y), Color(0.4, 0.3, 0.2), 1.0)
+			draw_texture(CONTRATO, Vector2(-8, -8 + round(y)))
 		_:
 			draw_circle(Vector2(0, y), 5.0, Color(1, 0.75, 0.3, 0.25))
 			draw_circle(Vector2(0, y), 2.5, Color(1, 0.8, 0.35))

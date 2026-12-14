@@ -11,11 +11,19 @@
 [ext_resource type="Texture2D" path="res://resources/arte/retablo.png" id="Retablo"]
 [ext_resource type="Texture2D" path="res://resources/Export/Nivel2-3/pila de calaveras amarilla.png" id="Calaveras"]
 [ext_resource type="Texture2D" path="res://resources/Export/Nivel2-3/calavera.amarilla.png" id="Calavera"]
-[ext_resource type="Texture2D" path="res://resources/letter.png" id="Carta"]
+[ext_resource type="Texture2D" path="res://resources/Export/Ui/items/Contrato.png" id="Carta"]
 [ext_resource type="SpriteFrames" path="res://resources/animaciones/fraile_taller.tres" id="Fraile"]
 [ext_resource type="Script" path="res://scripts/objetos/escribano.gd" id="Escribano"]
 [ext_resource type="Texture2D" path="res://resources/Export/Nivel2-3/Mapa.png" id="Cantera"]
 [ext_resource type="Texture2D" path="res://resources/derivados/muros_criptas.png" id="Muros"]
+[ext_resource type="Texture2D" path="res://resources/Export/Extras/barril.png" id="obj_0"]
+[ext_resource type="Texture2D" path="res://resources/Export/Extras/cruz.png" id="obj_1"]
+[ext_resource type="Texture2D" path="res://resources/Export/Extras/escoba.png" id="obj_2"]
+[ext_resource type="Texture2D" path="res://resources/Export/Instrumentos/bombo.png" id="obj_3"]
+[ext_resource type="Texture2D" path="res://resources/Export/Instrumentos/matraca.png" id="obj_4"]
+[ext_resource type="Texture2D" path="res://resources/Export/Instrumentos/quena.png" id="obj_5"]
+[ext_resource type="Texture2D" path="res://resources/Export/Instrumentos/rondador.png" id="obj_6"]
+[ext_resource type="Texture2D" path="res://resources/Export/Nivel2-3/calavera.amarilla.png" id="obj_7"]
 
 [sub_resource type="TileSetAtlasSource" id="PisoCantera"]
 texture = ExtResource("Cantera")
@@ -423,7 +431,7 @@ script = ExtResource("Interaccion")
 id = "1"
 pista = "Leer página"
 
-[node name="Carta" type="Sprite2D" parent="Paginas/Pagina1"]
+[node name="Contrato" type="Sprite2D" parent="Paginas/Pagina1"]
 position = Vector2(0, 0)
 texture = ExtResource("Carta")
 
@@ -433,7 +441,7 @@ script = ExtResource("Interaccion")
 id = "2"
 pista = "Leer página"
 
-[node name="Carta" type="Sprite2D" parent="Paginas/Pagina2"]
+[node name="Contrato" type="Sprite2D" parent="Paginas/Pagina2"]
 position = Vector2(0, 0)
 texture = ExtResource("Carta")
 
@@ -443,7 +451,7 @@ script = ExtResource("Interaccion")
 id = "3"
 pista = "Leer página"
 
-[node name="Carta" type="Sprite2D" parent="Paginas/Pagina3"]
+[node name="Contrato" type="Sprite2D" parent="Paginas/Pagina3"]
 position = Vector2(0, 0)
 texture = ExtResource("Carta")
 
@@ -508,3 +516,72 @@ collision_layer = 0
 
 [node name="Forma" type="CollisionShape2D" parent="OfertaDiablo"]
 shape = SubResource("GatilloOferta")
+
+[node name="Instrumentos" type="Node2D" parent="."]
+
+[node name="Bombo1" type="Sprite2D" parent="Instrumentos"]
+position = Vector2(472, 136)
+flip_h = true
+modulate = Color(0.92, 0.9, 0.88, 1)
+texture = ExtResource("obj_3")
+
+[node name="Matraca1" type="Sprite2D" parent="Instrumentos"]
+position = Vector2(344, 184)
+flip_h = true
+modulate = Color(0.92, 0.9, 0.88, 1)
+texture = ExtResource("obj_4")
+
+[node name="Quena1" type="Sprite2D" parent="Instrumentos"]
+position = Vector2(40, 136)
+modulate = Color(0.92, 0.9, 0.88, 1)
+texture = ExtResource("obj_5")
+
+[node name="Rondador1" type="Sprite2D" parent="Instrumentos"]
+position = Vector2(488, 40)
+modulate = Color(0.92, 0.9, 0.88, 1)
+texture = ExtResource("obj_6")
+
+[node name="Bombo2" type="Sprite2D" parent="Instrumentos"]
+position = Vector2(200, 200)
+modulate = Color(0.92, 0.9, 0.88, 1)
+texture = ExtResource("obj_3")
+
+[node name="Matraca2" type="Sprite2D" parent="Instrumentos"]
+position = Vector2(280, 248)
+modulate = Color(0.92, 0.9, 0.88, 1)
+texture = ExtResource("obj_4")
+
+[node name="Calavera1" type="Sprite2D" parent="Instrumentos"]
+position = Vector2(392, 56)
+modulate = Color(0.92, 0.9, 0.88, 1)
+texture = ExtResource("obj_7")
+
+[node name="Calavera2" type="Sprite2D" parent="Instrumentos"]
+position = Vector2(408, 152)
+flip_h = true
+modulate = Color(0.92, 0.9, 0.88, 1)
+texture = ExtResource("obj_7")
+
+[node name="Cruz1" type="Sprite2D" parent="Instrumentos"]
+position = Vector2(600, 56)
+flip_h = true
+modulate = Color(0.92, 0.9, 0.88, 1)
+texture = ExtResource("obj_1")
+
+[node name="Escoba1" type="Sprite2D" parent="Instrumentos"]
+position = Vector2(200, 120)
+flip_h = true
+modulate = Color(0.92, 0.9, 0.88, 1)
+texture = ExtResource("obj_2")
+
+[node name="Barril1" type="Sprite2D" parent="Instrumentos"]
+position = Vector2(568, 120)
+flip_h = true
+modulate = Color(0.92, 0.9, 0.88, 1)
+texture = ExtResource("obj_0")
+
+[node name="Calavera3" type="Sprite2D" parent="Instrumentos"]
+position = Vector2(136, 152)
+flip_h = true
+modulate = Color(0.92, 0.9, 0.88, 1)
+texture = ExtResource("obj_7")

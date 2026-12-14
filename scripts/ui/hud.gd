@@ -48,15 +48,6 @@ func _crear_barra(padre: Node, id: String, texto: String, color: Color) -> void:
 	var etiqueta := Label.new()
 	etiqueta.text = texto
 	etiqueta.custom_minimum_size.x = 64
-	if id == "vida":
-		var fotograma := AtlasTexture.new()
-		fotograma.atlas = BARRA_VIDA
-		fotograma.region = Rect2(0, 1, 9, 12)
-		var corazon := TextureRect.new()
-		corazon.texture = fotograma
-		corazon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-		fila.add_child(corazon)
-		etiqueta.custom_minimum_size.x -= 13
 	etiqueta.add_theme_font_size_override("font_size", 9)
 	fila.add_child(etiqueta)
 

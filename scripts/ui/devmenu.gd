@@ -10,7 +10,8 @@ extends CanvasLayer
 const CODIGO := [KEY_UP, KEY_UP, KEY_DOWN, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_LEFT, KEY_RIGHT, KEY_C, KEY_H]
 const CODIGO_MANDO := [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN,
 	JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_B, JOY_BUTTON_A]
-const FILAS_VISIBLES := 20
+var FILAS_VISIBLES := 20  ## se recalcula para llenar la pantalla hasta abajo (ver _pintar)
+const ALTO_FILA := 13.0
 const MARGEN := Vector2(48, 40)  ## Zona segura: el tubo de la TV recorta los bordes
 
 ## Decisiones de la historia que se pueden activar/desactivar a mano
@@ -340,6 +341,8 @@ func _final(tipo: String) -> void:
 # ---------------------------------------------------------------- dibujo
 
 func _pintar() -> void:
+	var alto: float = _fondo.size.y if _fondo.size.y > 0 else 402.0
+	FILAS_VISIBLES = maxi(int((alto - 30.0 - 14.0 - (MARGEN.y + 4.0)) / ALTO_FILA) - 1, 10)
 	if _sel < _desde:
 		_desde = _sel
 	elif _sel >= _desde + FILAS_VISIBLES:
@@ -370,7 +373,7 @@ func _pintar_stats() -> void:
 	var tam: Vector2 = _fondo.size
 	_stats.position = Vector2(tam.x * 0.53, MARGEN.y + 4)
 	_stats.size.x = tam.x * 0.47 - MARGEN.x
-	_pie.position = Vector2(MARGEN.x, tam.y - MARGEN.y - 2)
+	_pie.position = Vector2(MARGEN.x, tam.y - 30.0)
 	var s := "ESCENA: %s\n" % (Juego.escena_actual.get_file().get_basename() if Juego.escena_actual != "" else "(menú)")
 	s += "Vida %d · Alma %d · Sospecha %d\n" % [Estado.vida, Estado.alma, Estado.sospecha]
 	s += "Aceite %d · Agua %d · Rosario %d\n" % [Estado.aceite, Estado.agua_bendita, Estado.rosario]
