@@ -8,19 +8,25 @@
 [ext_resource type="Script" uid="uid://gmwfpsq3wbwq" path="res://scripts/objetos/puerta.gd" id="7_d"]
 [ext_resource type="PackedScene" path="res://escenas/objetos/cargador.tscn" id="8_pat"]
 [ext_resource type="PackedScene" path="res://escenas/objetos/altar_piedra.tscn" id="9_a"]
-[ext_resource type="Texture2D" uid="uid://d221rbles5oam" path="res://resources/personajes/obrero.png" id="20_tx"]
-[ext_resource type="Texture2D" uid="uid://rqpml2hkhi7h" path="res://resources/Export/Nivel2-3/escaleras.png" id="22_tx"]
-[ext_resource type="Texture2D" path="res://resources/derivados/piedra_cantera.png" id="23_tx"]
+[ext_resource type="Texture2D" path="res://resources/Export/Personajes/Hombre atorado.png" id="20_tx"]
+[ext_resource type="Texture2D" path="res://resources/Export/Ui/items/Ladrillo.png" id="23_tx"]
 [ext_resource type="PackedScene" path="res://escenas/objetos/vigia.tscn" id="24_esp"]
 [ext_resource type="SpriteFrames" uid="uid://br6dd670hd2n3" path="res://resources/animaciones/capataz.tres" id="25_cap"]
-[ext_resource type="Texture2D" path="res://resources/Export/Nivel2-3/velas encendidas.png" id="26_vela"]
-[ext_resource type="Texture2D" path="res://resources/Export/Nivel2-3/pila de calaveras amarilla.png" id="27_calaveras"]
+[ext_resource type="Texture2D" uid="uid://b6oyq2gwyssuj" path="res://resources/Export/Nivel2-3/velas encendidas.png" id="26_vela"]
+[ext_resource type="Texture2D" uid="uid://bila7wd536ms8" path="res://resources/Export/Nivel2-3/pila de calaveras amarilla.png" id="27_calaveras"]
 [ext_resource type="SpriteFrames" uid="uid://cii0fup2jaeeq" path="res://resources/animaciones/cargador_latigo.tres" id="28_latigo"]
-
-[ext_resource type="Texture2D" path="res://resources/Export/Nivel2-3/calavera.amarilla.png" id="29_calavera"]
-[ext_resource type="Texture2D" path="res://resources/Export/Nivel2-3/pala.png" id="30_pala"]
-[ext_resource type="Texture2D" path="res://resources/Export/Nivel2-3/cruzmadera.png" id="31_cruz"]
-[ext_resource type="Texture2D" path="res://resources/Export/Nivel2-3/silladiablo.png" id="32_silla"]
+[ext_resource type="Texture2D" uid="uid://bbajch6e43ngv" path="res://resources/Export/Nivel2-3/calavera.amarilla.png" id="29_calavera"]
+[ext_resource type="Texture2D" uid="uid://b85lje4eal4tp" path="res://resources/Export/Nivel2-3/pala.png" id="30_pala"]
+[ext_resource type="Texture2D" uid="uid://k1lemd21li3s" path="res://resources/Export/Nivel2-3/silladiablo.png" id="32_silla"]
+[ext_resource type="Texture2D" path="res://resources/Export/Extras/barril.png" id="obj_0"]
+[ext_resource type="Texture2D" path="res://resources/Export/Extras/escalera.png" id="obj_1"]
+[ext_resource type="Texture2D" path="res://resources/Export/Extras/pala.png" id="obj_2"]
+[ext_resource type="Texture2D" path="res://resources/Export/Extras/picos.png" id="obj_3"]
+[ext_resource type="Texture2D" path="res://resources/Export/Instrumentos/bombo.png" id="obj_4"]
+[ext_resource type="Texture2D" path="res://resources/Export/Instrumentos/matraca.png" id="obj_5"]
+[ext_resource type="Texture2D" path="res://resources/Export/Instrumentos/quena.png" id="obj_6"]
+[ext_resource type="Texture2D" path="res://resources/Export/Instrumentos/rondador.png" id="obj_7"]
+[ext_resource type="Texture2D" path="res://resources/Export/Nivel2-3/calavera.amarilla.png" id="obj_8"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_u6kcw"]
 texture = ExtResource("2_x1m66")
@@ -608,11 +614,11 @@ tile_set = SubResource("TileSet_1j6jb")
 
 [node name="Perimetro1" type="CollisionPolygon2D" parent="BordesPiso" unique_id=1188312645]
 build_mode = 1
-polygon = PackedVector2Array(0, 128, 128, 128, 128, 192, 288, 192, 288, 240, 336, 240, 336, 128, 288, 128, 288, 0, 448, 0, 448, 128, 400, 128, 400, 224, 448, 224, 448, 192, 544, 192, 544, 304, 592, 304, 592, 368, 544, 368, 544, 560, 576, 560, 576, 688, 448, 688, 448, 560, 480, 560, 480, 512, 320, 512, 320, 432, 416, 432, 416, 400, 288, 400, 288, 512, 32, 512, 32, 448, 192, 448, 192, 256, 0, 256)
+polygon = PackedVector2Array(0, 128, 128, 128, 128, 192, 288, 192, 288, 240, 336, 240, 336, 128, 288, 128, 288, 0, 448, 0, 448, 128, 400, 128, 400, 224, 448, 224, 448, 192, 544, 192, 544, 304, 592, 304, 592, 368, 544, 368, 544, 560, 576, 560, 576, 688, 448, 688, 448, 560, 480, 560, 480, 512, 320, 512, 320, 432, 416, 432, 416, 384, 288, 385, 288, 512, 32, 512, 32, 448, 192, 448, 192, 256, 0, 256)
 
 [node name="Perimetro2" type="CollisionPolygon2D" parent="BordesPiso" unique_id=66467287]
 build_mode = 1
-polygon = PackedVector2Array(304, 304, 304, 336, 432, 336, 432, 304)
+polygon = PackedVector2Array(304, 289, 304, 336, 432, 336, 432, 288)
 
 [node name="Antorcha1" type="PointLight2D" parent="." unique_id=74148378]
 position = Vector2(163, 459)
@@ -622,7 +628,7 @@ texture = SubResource("luz")
 texture_scale = 1.8
 
 [node name="Fuego" type="Sprite2D" parent="Antorcha1" unique_id=398621953]
-position = Vector2(0, 4)
+position = Vector2(16, -28)
 texture = ExtResource("26_vela")
 
 [node name="Antorcha2" type="PointLight2D" parent="." unique_id=262532053]
@@ -648,7 +654,7 @@ position = Vector2(0, 4)
 texture = ExtResource("26_vela")
 
 [node name="Antorcha4" type="PointLight2D" parent="." unique_id=550350280]
-position = Vector2(557, 320)
+position = Vector2(556, 284)
 color = Color(1, 0.6, 0.3, 1)
 energy = 0.9
 texture = SubResource("luz")
@@ -676,8 +682,9 @@ radio = 20.0
 lineas = PackedStringArray()
 
 [node name="Altar1" parent="." unique_id=545214838 instance=ExtResource("9_a")]
-position = Vector2(360.4028, 47.30597)
+position = Vector2(368, 52)
 id = "altar1"
+lineas = PackedStringArray()
 
 [node name="Escalera" type="Area2D" parent="." unique_id=173240603]
 position = Vector2(571.0165, 313.89246)
@@ -687,10 +694,6 @@ dialogo_archivo = "res://dialogos/umbral_cripta.json"
 requiere_flag = "piedra_marcada"
 mensaje_cerrada = "Primero necesito la piedra marcada."
 tamano = Vector2(20, 24)
-
-[node name="Peldaños" type="Sprite2D" parent="Escalera" unique_id=1744317935]
-position = Vector2(8, 12)
-texture = ExtResource("22_tx")
 
 [node name="Piedras" type="Node2D" parent="." unique_id=1053108588]
 
@@ -706,14 +709,14 @@ position = Vector2(473, 613)
 texture = ExtResource("23_tx")
 
 [node name="Cuerda2" type="ColorRect" parent="Piedras" unique_id=505222096]
-offset_left = 507.0
-offset_top = 593.0
-offset_right = 508.0
-offset_bottom = 611.0
+offset_left = 508.0
+offset_top = 621.0
+offset_right = 509.0
+offset_bottom = 639.0
 color = Color(0.6, 0.5, 0.35, 1)
 
 [node name="Piedra2" type="Sprite2D" parent="Piedras" unique_id=136320351]
-position = Vector2(507, 613)
+position = Vector2(508, 641)
 texture = ExtResource("23_tx")
 
 [node name="Cuerda3" type="ColorRect" parent="Piedras" unique_id=1399718227]
@@ -732,6 +735,7 @@ position = Vector2(506, 597)
 color = Color(1, 0.5, 0.25, 1)
 texture = SubResource("luz")
 texture_scale = 2.2
+metadata/_edit_lock_ = true
 
 [node name="Fuego" type="Sprite2D" parent="Antorcha5" unique_id=1758453038]
 position = Vector2(0, 4)
@@ -742,6 +746,7 @@ position = Vector2(72, 482)
 
 [node name="Jugador" parent="." unique_id=1408456140 instance=ExtResource("2_p")]
 position = Vector2(72, 482)
+metadata/_edit_lock_ = true
 
 [node name="Cargador1" parent="." unique_id=769450394 instance=ExtResource("8_pat")]
 position = Vector2(180, 480)
@@ -833,29 +838,29 @@ update_scale = false
 [node name="Restos" type="Node2D" parent="." unique_id=230812280]
 
 [node name="Calaveras1" type="Sprite2D" parent="Restos" unique_id=1213475602]
-position = Vector2(48, 454)
+position = Vector2(42, 453)
 texture = ExtResource("27_calaveras")
 
 [node name="Calaveras2" type="Sprite2D" parent="Restos" unique_id=1690465343]
-position = Vector2(204, 324)
+position = Vector2(278, 500)
 texture = ExtResource("27_calaveras")
 flip_h = true
 
 [node name="Calaveras3" type="Sprite2D" parent="Restos" unique_id=1108607027]
-position = Vector2(72, 214)
+position = Vector2(8, 247)
 texture = ExtResource("27_calaveras")
 
 [node name="Calaveras4" type="Sprite2D" parent="Restos" unique_id=1815945164]
-position = Vector2(379, 80)
+position = Vector2(295, 117)
 texture = ExtResource("27_calaveras")
 flip_h = true
 
 [node name="Calaveras5" type="Sprite2D" parent="Restos" unique_id=1193595056]
-position = Vector2(496, 240)
+position = Vector2(533, 198)
 texture = ExtResource("27_calaveras")
 
 [node name="Calaveras6" type="Sprite2D" parent="Restos" unique_id=936099321]
-position = Vector2(559, 350)
+position = Vector2(583, 357)
 texture = ExtResource("27_calaveras")
 flip_h = true
 
@@ -863,18 +868,83 @@ flip_h = true
 position = Vector2(530, 603)
 texture = ExtResource("27_calaveras")
 
-[node name="CalaveraSuelta" type="Sprite2D" parent="Restos"]
-position = Vector2(393, 82)
+[node name="CalaveraSuelta" type="Sprite2D" parent="Restos" unique_id=311161072]
+position = Vector2(387, 54)
 texture = ExtResource("29_calavera")
 
-[node name="Cruz" type="Sprite2D" parent="Restos"]
-position = Vector2(83, 221)
-texture = ExtResource("31_cruz")
-
-[node name="Pala" type="Sprite2D" parent="."]
-position = Vector2(82, 184)
+[node name="Pala" type="Sprite2D" parent="." unique_id=259452283]
+position = Vector2(119, 129)
 texture = ExtResource("30_pala")
 
-[node name="SillaDelDiablo" type="Sprite2D" parent="."]
+[node name="SillaDelDiablo" type="Sprite2D" parent="." unique_id=325026412]
 position = Vector2(541, 576)
 texture = ExtResource("32_silla")
+
+[node name="Instrumentos" type="Node2D" parent="."]
+
+[node name="Bombo1" type="Sprite2D" parent="Instrumentos"]
+position = Vector2(24, 232)
+flip_h = true
+modulate = Color(0.92, 0.9, 0.88, 1)
+texture = ExtResource("obj_4")
+
+[node name="Matraca1" type="Sprite2D" parent="Instrumentos"]
+position = Vector2(24, 152)
+flip_h = true
+modulate = Color(0.92, 0.9, 0.88, 1)
+texture = ExtResource("obj_5")
+
+[node name="Quena1" type="Sprite2D" parent="Instrumentos"]
+position = Vector2(408, 24)
+modulate = Color(0.92, 0.9, 0.88, 1)
+texture = ExtResource("obj_6")
+
+[node name="Rondador1" type="Sprite2D" parent="Instrumentos"]
+position = Vector2(376, 184)
+modulate = Color(0.92, 0.9, 0.88, 1)
+texture = ExtResource("obj_7")
+
+[node name="Bombo2" type="Sprite2D" parent="Instrumentos"]
+position = Vector2(344, 488)
+modulate = Color(0.92, 0.9, 0.88, 1)
+texture = ExtResource("obj_4")
+
+[node name="Matraca2" type="Sprite2D" parent="Instrumentos"]
+position = Vector2(520, 456)
+flip_h = true
+modulate = Color(0.92, 0.9, 0.88, 1)
+texture = ExtResource("obj_5")
+
+[node name="Picos1" type="Sprite2D" parent="Instrumentos"]
+position = Vector2(216, 344)
+flip_h = true
+modulate = Color(0.92, 0.9, 0.88, 1)
+texture = ExtResource("obj_3")
+
+[node name="Pala1" type="Sprite2D" parent="Instrumentos"]
+position = Vector2(408, 488)
+modulate = Color(0.92, 0.9, 0.88, 1)
+texture = ExtResource("obj_2")
+
+[node name="Barril1" type="Sprite2D" parent="Instrumentos"]
+position = Vector2(248, 216)
+flip_h = true
+modulate = Color(0.92, 0.9, 0.88, 1)
+texture = ExtResource("obj_0")
+
+[node name="Escalera1" type="Sprite2D" parent="Instrumentos"]
+position = Vector2(232, 488)
+flip_h = true
+modulate = Color(0.92, 0.9, 0.88, 1)
+texture = ExtResource("obj_1")
+
+[node name="Calavera1" type="Sprite2D" parent="Instrumentos"]
+position = Vector2(376, 264)
+modulate = Color(0.92, 0.9, 0.88, 1)
+texture = ExtResource("obj_8")
+
+[node name="Picos2" type="Sprite2D" parent="Instrumentos"]
+position = Vector2(520, 232)
+flip_h = true
+modulate = Color(0.92, 0.9, 0.88, 1)
+texture = ExtResource("obj_3")
